@@ -32,7 +32,7 @@ export class MenuAssignment implements OnInit {
 
   menus: Menu[] = [];
   assignments: GroupMenuAssignment[] = [];
-  selectedGroupId: number = 1;
+  selectedGroupId = 1;
   selectedMenuIds: number[] = [];
   saveMessage = '';
 

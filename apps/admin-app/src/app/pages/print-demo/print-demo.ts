@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { inject } from '@angular/core';
 import { PrintService } from '@admin-theme/shared/print';
 import { 
   PrintReportComponent, 
@@ -63,7 +64,7 @@ export class PrintDemo {
   currentDate = new Date();
   dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-  constructor(private printService: PrintService) {}
+  private printService = inject(PrintService);
 
   // Print simple table
   printSimpleTable(): void {

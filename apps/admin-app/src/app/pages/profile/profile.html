@@ -7,9 +7,11 @@
   </div>
 
   <!-- Success Message -->
-  <div class="alert alert-success alert-dismissible fade show" *ngIf="saveMessage">
-    <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
-  </div>
+  @if (saveMessage) {
+    <div class="alert alert-success alert-dismissible fade show">
+      <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
+    </div>
+  }
 
   <div class="row">
     <!-- Profile Sidebar -->
@@ -76,48 +78,52 @@
           <div class="card-body">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label">Username *</label>
+                <label for="username" class="form-label">Username *</label>
                 <input 
                   type="text" 
+                  id="username"
                   class="form-control" 
                   formControlName="username"
                   [class.is-invalid]="profileForm.get('username')?.invalid && profileForm.get('username')?.touched">
                 <div class="invalid-feedback">Username is required</div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Email *</label>
+                <label for="emailProfile" class="form-label">Email *</label>
                 <input 
                   type="email" 
+                  id="emailProfile"
                   class="form-control" 
                   formControlName="email"
                   [class.is-invalid]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
                 <div class="invalid-feedback">Valid email is required</div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">First Name *</label>
+                <label for="firstName" class="form-label">First Name *</label>
                 <input 
                   type="text" 
+                  id="firstName"
                   class="form-control" 
                   formControlName="firstName"
                   [class.is-invalid]="profileForm.get('firstName')?.invalid && profileForm.get('firstName')?.touched">
                 <div class="invalid-feedback">First name is required</div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Last Name *</label>
+                <label for="lastName" class="form-label">Last Name *</label>
                 <input 
                   type="text" 
+                  id="lastName"
                   class="form-control" 
                   formControlName="lastName"
                   [class.is-invalid]="profileForm.get('lastName')?.invalid && profileForm.get('lastName')?.touched">
                 <div class="invalid-feedback">Last name is required</div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Phone</label>
-                <input type="tel" class="form-control" formControlName="phone" placeholder="+1 (555) 000-0000">
+                <label for="phone" class="form-label">Phone</label>
+                <input type="tel" id="phone" class="form-control" formControlName="phone" placeholder="+1 (555) 000-0000">
               </div>
               <div class="col-12">
-                <label class="form-label">Bio</label>
-                <textarea class="form-control" formControlName="bio" rows="3" placeholder="Tell us about yourself..."></textarea>
+                <label for="bio" class="form-label">Bio</label>
+                <textarea id="bio" class="form-control" formControlName="bio" rows="3" placeholder="Tell us about yourself..."></textarea>
               </div>
             </div>
           </div>
@@ -143,18 +149,20 @@
           <div class="card-body">
             <div class="row g-3">
               <div class="col-12">
-                <label class="form-label">Current Password *</label>
+                <label for="currentPassword" class="form-label">Current Password *</label>
                 <input 
                   type="password" 
+                  id="currentPassword"
                   class="form-control" 
                   formControlName="currentPassword"
                   [class.is-invalid]="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched">
                 <div class="invalid-feedback">Current password is required</div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">New Password *</label>
+                <label for="newPassword" class="form-label">New Password *</label>
                 <input 
                   type="password" 
+                  id="newPassword"
                   class="form-control" 
                   formControlName="newPassword"
                   [class.is-invalid]="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched">
@@ -163,15 +171,18 @@
                 </div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Confirm Password *</label>
+                <label for="confirmPassword" class="form-label">Confirm Password *</label>
                 <input 
                   type="password" 
+                  id="confirmPassword"
                   class="form-control" 
                   formControlName="confirmPassword"
                   [class.is-invalid]="(passwordForm.get('confirmPassword')?.invalid || passwordForm.errors?.['passwordMismatch']) && passwordForm.get('confirmPassword')?.touched">
-                <div class="invalid-feedback" *ngIf="passwordForm.errors?.['passwordMismatch']">
-                  Passwords do not match
-                </div>
+                @if (passwordForm.errors?.['passwordMismatch']) {
+                  <div class="invalid-feedback">
+                    Passwords do not match
+                  </div>
+                }
               </div>
               <div class="col-12">
                 <div class="alert alert-info mb-0">

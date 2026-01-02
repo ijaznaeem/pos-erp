@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
@@ -49,8 +49,9 @@ export class UserManagement implements OnInit {
   sortDirection: 'asc' | 'desc' = 'asc';
 
   Math = Math;
+  private fb = inject(FormBuilder);
 
-  constructor(private fb: FormBuilder) {
+  constructor() {
     this.initForm();
   }
 
@@ -143,9 +144,9 @@ export class UserManagement implements OnInit {
       this.sortDirection = 'asc';
     }
 
-    this.filteredUsers.sort((a: any, b: any) => {
-      const aVal = a[column];
-      const bVal = b[column];
+    this.filteredUsers.sort((a, b) => {
+      const aVal = a[column as keyof User];
+      const bVal = b[column as keyof User];
       
       if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
       if (aVal > bVal) return this.sortDirection === 'asc' ? 1 : -1;

@@ -42,15 +42,19 @@
           </div>
         </div>
 
-        <div class="alert alert-danger" *ngIf="error">
-          <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
-        </div>
+        @if (error) {
+          <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+          </div>
+        }
 
         <button 
           type="submit" 
           class="btn btn-primary w-100"
           [disabled]="loading || loginForm.invalid">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
       </form>

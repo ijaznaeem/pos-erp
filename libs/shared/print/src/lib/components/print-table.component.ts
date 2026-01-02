@@ -1,34 +1,49 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
+
+export interface PrintColumn {
+  key: string;
+  header: string;
+}
 
 @Component({
   selector: 'lib-print-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DatePipe],
   template: `
     <div class="print-table-container" [id]="printId">
-      <h2 *ngIf="title" class="table-title">{{ title }}</h2>
-      <p *ngIf="description" class="table-description">{{ description }}</p>
+      @if (title) {
+        <h2 class="table-title">{{ title }}</h2>
+      }
+      @if (description) {
+        <p class="table-description">{{ description }}</p>
+      }
       
       <table class="print-table">
         <thead>
           <tr>
-            <th *ngFor="let column of columns">{{ column.header }}</th>
+            @for (column of columns; track column.key) {
+              <th>{{ column.header }}</th>
+            }
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of data">
-            <td *ngFor="let column of columns">
-              {{ getColumnValue(row, column.key) }}
-            </td>
-          </tr>
+          @for (row of data; track $index) {
+            <tr>
+              @for (column of columns; track column.key) {
+                <td>{{ getColumnValue(row, column.key) }}</td>
+              }
+            </tr>
+          }
         </tbody>
       </table>
 
-      <div *ngIf="showFooter" class="table-footer">
-        <p>Total Records: {{ data.length }}</p>
-        <p>Generated: {{ generatedDate | date: 'medium' }}</p>
-      </div>
+      @if (showFooter) {
+        <div class="table-footer">
+          <p>Total Records: {{ data.length }}</p>
+          <p>Generated: {{ generatedDate | date: 'medium' }}</p>
+        </div>
+      }
     </div>
   `,
   styles: [`
@@ -112,16 +127,16 @@ import { CommonModule } from '@angular/common';
   `]
 })
 export class PrintTableComponent {
-  @Input() printId: string = 'print-table';
+  @Input() printId = 'print-table';
   @Input() title?: string;
   @Input() description?: string;
-  @Input() columns: { key: string; header: string }[] = [];
-  @Input() data: any[] = [];
-  @Input() showFooter: boolean = true;
+  @Input() columns: PrintColumn[] = [];
+  @Input() data: Record<string, unknown>[] = [];
+  @Input() showFooter = true;
 
   generatedDate = new Date();
 
-  getColumnValue(row: any, key: string): any {
+  getColumnValue(row: Record<string, unknown>, key: string): unknown {
     return row[key] !== undefined ? row[key] : '';
   }
 }

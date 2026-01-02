@@ -16,17 +16,19 @@
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label">Search</label>
+          <label for="searchMenu" class="form-label">Search</label>
           <input 
             type="text" 
+            id="searchMenu"
             class="form-control" 
             placeholder="Search by title or path..."
             [(ngModel)]="searchTerm"
             (ngModelChange)="applyFilters()">
         </div>
         <div class="col-md-3">
-          <label class="form-label">Status</label>
+          <label for="statusFilterMenu" class="form-label">Status</label>
           <select 
+            id="statusFilterMenu"
             class="form-select" 
             [(ngModel)]="statusFilter"
             (ngModelChange)="applyFilters()">
@@ -36,8 +38,9 @@
           </select>
         </div>
         <div class="col-md-3">
-          <label class="form-label">Type</label>
+          <label for="parentFilter" class="form-label">Type</label>
           <select 
+            id="parentFilter"
             class="form-select" 
             [(ngModel)]="parentFilter"
             (ngModelChange)="applyFilters()">
@@ -47,8 +50,9 @@
           </select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">Per Page</label>
+          <label for="pageSizeMenu" class="form-label">Per Page</label>
           <select 
+            id="pageSizeMenu"
             class="form-select" 
             [(ngModel)]="pageSize"
             (ngModelChange)="applyFilters()">
@@ -80,63 +84,77 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let menuItem of paginatedMenuItems">
-              <td>{{ menuItem.id }}</td>
-              <td>
-                <div class="d-flex align-items-center">
-                  <span [style.padding-left.rem]="menuItem.level * 2"></span>
-                  <i [class]="menuItem.icon + ' me-2'" *ngIf="menuItem.icon"></i>
-                  <strong>{{ menuItem.title }}</strong>
-                  <span class="badge bg-info ms-2" *ngIf="menuItem.hasSubmenu">
-                    <i class="bi bi-folder"></i>
+            @for (menuItem of paginatedMenuItems; track menuItem.id) {
+              <tr>
+                <td>{{ menuItem.id }}</td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <span [style.padding-left.rem]="menuItem.level * 2"></span>
+                    @if (menuItem.icon) {
+                      <i [class]="menuItem.icon + ' me-2'"></i>
+                    }
+                    <strong>{{ menuItem.title }}</strong>
+                    @if (menuItem.hasSubmenu) {
+                      <span class="badge bg-info ms-2">
+                        <i class="bi bi-folder"></i>
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  @if (menuItem.path) {
+                    <code>{{ menuItem.path }}</code>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td>
+                  @if (menuItem.parentTitle) {
+                    <span class="badge bg-secondary">{{ menuItem.parentTitle }}</span>
+                  } @else {
+                    <span class="text-muted">Root</span>
+                  }
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark">{{ menuItem.order }}</span>
+                </td>
+                <td>
+                  <span class="badge" [class.bg-primary]="!menuItem.parent" [class.bg-info]="menuItem.parent">
+                    {{ menuItem.parent ? 'Sub Menu' : 'Main Menu' }}
                   </span>
-                </div>
-              </td>
-              <td>
-                <code *ngIf="menuItem.path">{{ menuItem.path }}</code>
-                <span class="text-muted" *ngIf="!menuItem.path">—</span>
-              </td>
-              <td>
-                <span *ngIf="menuItem.parentTitle" class="badge bg-secondary">
-                  {{ menuItem.parentTitle }}
-                </span>
-                <span class="text-muted" *ngIf="!menuItem.parentTitle">Root</span>
-              </td>
-              <td>
-                <span class="badge bg-light text-dark">{{ menuItem.order }}</span>
-              </td>
-              <td>
-                <span class="badge" [class.bg-primary]="!menuItem.parent" [class.bg-info]="menuItem.parent">
-                  {{ menuItem.parent ? 'Sub Menu' : 'Main Menu' }}
-                </span>
-              </td>
-              <td>
-                <button 
-                  class="badge border-0" 
-                  [class]="getStatusBadgeClass(menuItem.isActive)"
-                  (click)="toggleStatus(menuItem)">
-                  {{ menuItem.isActive ? 'Active' : 'Inactive' }}
-                  <i class="bi bi-toggle-on ms-1" *ngIf="menuItem.isActive"></i>
-                  <i class="bi bi-toggle-off ms-1" *ngIf="!menuItem.isActive"></i>
-                </button>
-              </td>
-              <td class="text-center">
-                <div class="btn-group btn-group-sm">
+                </td>
+                <td>
                   <button 
-                    class="btn btn-outline-primary"
-                    (click)="openEditModal(menuItem)"
-                    title="Edit">
-                    <i class="bi bi-pencil"></i>
+                    class="badge border-0" 
+                    type="button"
+                    [class]="getStatusBadgeClass(menuItem.isActive)"
+                    (click)="toggleStatus(menuItem)">
+                    {{ menuItem.isActive ? 'Active' : 'Inactive' }}
+                    @if (menuItem.isActive) {
+                      <i class="bi bi-toggle-on ms-1"></i>
+                    } @else {
+                      <i class="bi bi-toggle-off ms-1"></i>
+                    }
                   </button>
-                  <button 
-                    class="btn btn-outline-danger"
-                    (click)="openDeleteModal(menuItem)"
-                    title="Delete">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <button 
+                      class="btn btn-outline-primary"
+                      (click)="openEditModal(menuItem)"
+                      title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button 
+                      class="btn btn-outline-danger"
+                      (click)="openDeleteModal(menuItem)"
+                      title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>
@@ -151,16 +169,15 @@
         <nav>
           <ul class="pagination mb-0">
             <li class="page-item" [class.disabled]="currentPage === 1">
-              <a class="page-link" (click)="previousPage()">Previous</a>
+              <button type="button" class="page-link" (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
             </li>
-            <li 
-              class="page-item" 
-              *ngFor="let page of [].constructor(totalPages); let i = index"
-              [class.active]="currentPage === i + 1">
-              <a class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</a>
-            </li>
+            @for (page of [].constructor(totalPages); track $index; let i = $index) {
+              <li class="page-item" [class.active]="currentPage === i + 1">
+                <button type="button" class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</button>
+              </li>
+            }
             <li class="page-item" [class.disabled]="currentPage === totalPages">
-              <a class="page-link" (click)="nextPage()">Next</a>
+              <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
             </li>
           </ul>
         </nav>
@@ -178,38 +195,43 @@
           <i class="bi bi-list me-2"></i>
           {{ modalMode === 'add' ? 'Add Menu Item' : 'Edit Menu Item' }}
         </h5>
-        <button type="button" class="btn-close" (click)="closeModal()"></button>
+        <button type="button" class="btn-close" (click)="closeModal()" aria-label="Close"></button>
       </div>
       <form [formGroup]="menuForm" (ngSubmit)="saveMenuItem()">
         <div class="modal-body">
           <div class="row g-3">
             <div class="col-12">
-              <label class="form-label">Title *</label>
+              <label for="menuTitle" class="form-label">Title *</label>
               <input 
                 type="text" 
+                id="menuTitle"
                 class="form-control" 
                 formControlName="title"
                 placeholder="Enter menu title"
                 [class.is-invalid]="menuForm.get('title')?.invalid && menuForm.get('title')?.touched">
-              <div class="invalid-feedback">Title is required</div>
+              @if (menuForm.get('title')?.invalid && menuForm.get('title')?.touched) {
+                <div class="invalid-feedback">Title is required</div>
+              }
             </div>
             <div class="col-md-6">
-              <label class="form-label">Path</label>
+              <label for="menuPath" class="form-label">Path</label>
               <input 
                 type="text" 
+                id="menuPath"
                 class="form-control" 
                 formControlName="path"
                 placeholder="/path/to/page">
               <small class="text-muted">Leave empty for parent menus</small>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Icon</label>
+              <label for="menuIcon" class="form-label">Icon</label>
               <div class="input-group">
                 <span class="input-group-text">
                   <i [class]="menuForm.get('icon')?.value"></i>
                 </span>
                 <input 
                   type="text" 
+                  id="menuIcon"
                   class="form-control" 
                   formControlName="icon"
                   placeholder="bi bi-house">
@@ -217,23 +239,26 @@
               <small class="text-muted">Bootstrap Icons class</small>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Parent Menu</label>
-              <select class="form-select" formControlName="parent">
+              <label for="menuParent" class="form-label">Parent Menu</label>
+              <select id="menuParent" class="form-select" formControlName="parent">
                 <option value="">Root Level</option>
-                <option *ngFor="let parent of parentMenuItems" [value]="parent.id">
-                  {{ parent.title }}
-                </option>
+                @for (parent of parentMenuItems; track parent.id) {
+                  <option [value]="parent.id">{{ parent.title }}</option>
+                }
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Display Order *</label>
+              <label for="menuOrder" class="form-label">Display Order *</label>
               <input 
                 type="number" 
+                id="menuOrder"
                 class="form-control" 
                 formControlName="order"
                 min="0"
                 [class.is-invalid]="menuForm.get('order')?.invalid && menuForm.get('order')?.touched">
-              <div class="invalid-feedback">Order must be 0 or greater</div>
+              @if (menuForm.get('order')?.invalid && menuForm.get('order')?.touched) {
+                <div class="invalid-feedback">Order must be 0 or greater</div>
+              }
             </div>
             <div class="col-12">
               <div class="form-check form-switch">
@@ -259,7 +284,9 @@
     </div>
   </div>
 </div>
-<div class="modal-backdrop" [class.show]="showModal" *ngIf="showModal"></div>
+@if (showModal) {
+  <div class="modal-backdrop" [class.show]="showModal"></div>
+}
 
 <!-- Delete Confirmation Modal -->
 <div class="modal" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" tabindex="-1">
@@ -269,14 +296,16 @@
         <h5 class="modal-title">
           <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
         </h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()"></button>
+        <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p>Are you sure you want to delete menu item <strong>{{ menuToDelete?.title }}</strong>?</p>
-        <p class="text-danger" *ngIf="menuToDelete?.hasSubmenu">
-          <i class="bi bi-exclamation-triangle me-1"></i>
-          This menu has sub-items. Please delete them first.
-        </p>
+        @if (menuToDelete?.hasSubmenu) {
+          <p class="text-danger">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            This menu has sub-items. Please delete them first.
+          </p>
+        }
         <p class="text-muted mb-0">This action cannot be undone.</p>
       </div>
       <div class="modal-footer">
@@ -292,4 +321,6 @@
     </div>
   </div>
 </div>
-<div class="modal-backdrop" [class.show]="showDeleteModal" *ngIf="showDeleteModal"></div>
+@if (showDeleteModal) {
+  <div class="modal-backdrop" [class.show]="showDeleteModal"></div>
+}

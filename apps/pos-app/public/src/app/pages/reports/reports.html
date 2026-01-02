@@ -1,0 +1,118 @@
+<div class="reports">
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="fw-bold">Reports</h2>
+      <p class="text-muted">Generate and view system reports</p>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-primary">
+        <i class="bi bi-calendar3 me-2"></i>Schedule Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Reports Grid -->
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" *ngFor="let report of reports">
+      <div class="card shadow-sm h-100 report-card">
+        <div class="card-body">
+          <div class="d-flex align-items-start mb-3">
+            <div class="icon-box rounded-circle d-flex align-items-center justify-content-center me-3"
+                 [class]="'bg-' + report.color + '-subtle'">
+              <i [class]="'bi ' + report.icon + ' text-' + report.color" style="font-size: 2rem;"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="card-title mb-1">{{ report.title }}</h5>
+              <p class="card-text text-muted small">{{ report.description }}</p>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <small class="text-muted">
+              <i class="bi bi-clock me-1"></i>
+              Last generated: {{ report.lastGenerated | date:'short' }}
+            </small>
+          </div>
+
+          <div class="d-flex flex-column gap-2">
+            <button 
+              class="btn btn-sm btn-primary"
+              (click)="generateReport(report.id)">
+              <i class="bi bi-arrow-repeat me-1"></i>Generate Now
+            </button>
+            <div class="btn-group btn-group-sm">
+              <button 
+                class="btn btn-outline-secondary"
+                (click)="downloadReport(report.id, 'pdf')">
+                <i class="bi bi-file-pdf me-1"></i>PDF
+              </button>
+              <button 
+                class="btn btn-outline-secondary"
+                (click)="downloadReport(report.id, 'excel')">
+                <i class="bi bi-file-excel me-1"></i>Excel
+              </button>
+              <button 
+                class="btn btn-outline-secondary"
+                (click)="downloadReport(report.id, 'csv')">
+                <i class="bi bi-file-text me-1"></i>CSV
+              </button>
+            </div>
+            <button 
+              class="btn btn-sm btn-outline-info"
+              (click)="scheduleReport(report.id)">
+              <i class="bi bi-calendar-check me-1"></i>Schedule
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Reports Section -->
+  <div class="card shadow-sm mt-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">
+        <i class="bi bi-clock-history me-2"></i>Recent Reports
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Report Name</th>
+              <th>Generated</th>
+              <th>Format</th>
+              <th>Size</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let report of reports.slice(0, 5)">
+              <td>
+                <i [class]="'bi ' + report.icon + ' me-2 text-' + report.color"></i>
+                {{ report.title }}
+              </td>
+              <td>{{ report.lastGenerated | date:'short' }}</td>
+              <td><span class="badge bg-secondary">PDF</span></td>
+              <td>{{ (Math.random() * 5 + 1).toFixed(2) }} MB</td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" title="View">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button class="btn btn-outline-success" title="Download">
+                    <i class="bi bi-download"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

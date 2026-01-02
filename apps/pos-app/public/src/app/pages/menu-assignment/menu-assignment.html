@@ -1,0 +1,106 @@
+<div class="menu-assignment">
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="fw-bold">Menu Assignment</h2>
+      <p class="text-muted">Assign menu access permissions to user groups</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Group Selection -->
+    <div class="col-lg-4 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-people-fill me-2"></i>User Groups
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <button 
+              *ngFor="let group of groups"
+              class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+              [class.active]="selectedGroupId === group.id"
+              (click)="selectedGroupId = group.id; onGroupChange()">
+              <span>
+                <i class="bi bi-people me-2"></i>
+                {{ group.name }}
+              </span>
+              <span class="badge" 
+                    [class.bg-white]="selectedGroupId === group.id"
+                    [class.text-primary]="selectedGroupId === group.id"
+                    [class.bg-light]="selectedGroupId !== group.id">
+                {{ getGroupMenuCount(group.id) }}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Selection -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-list-check me-2"></i>
+            Menu Items for {{ selectedGroup?.name }}
+          </h5>
+          <span class="badge bg-primary">
+            {{ selectedMenuIds.length }} selected
+          </span>
+        </div>
+        <div class="card-body">
+          <!-- Success Message -->
+          <div class="alert alert-success alert-dismissible fade show" *ngIf="saveMessage">
+            <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
+          </div>
+
+          <!-- Menu Tree -->
+          <div class="menu-tree">
+            <div *ngFor="let menu of menus" class="menu-item">
+              <!-- Parent Menu -->
+              <div class="form-check mb-2">
+                <input 
+                  class="form-check-input" 
+                  type="checkbox" 
+                  [id]="'menu-' + menu.id"
+                  [checked]="isMenuSelected(menu.id)"
+                  [indeterminate]="isParentPartiallySelected(menu)"
+                  (change)="toggleParentMenu(menu)">
+                <label class="form-check-label fw-semibold" [for]="'menu-' + menu.id">
+                  <i [class]="'bi ' + menu.icon + ' me-2'"></i>
+                  {{ menu.title }}
+                </label>
+              </div>
+
+              <!-- Child Menus -->
+              <div *ngIf="menu.children" class="ps-4 mb-3">
+                <div *ngFor="let child of menu.children" class="form-check mb-2">
+                  <input 
+                    class="form-check-input" 
+                    type="checkbox" 
+                    [id]="'menu-' + child.id"
+                    [checked]="isMenuSelected(child.id)"
+                    (change)="toggleMenu(child.id)">
+                  <label class="form-check-label" [for]="'menu-' + child.id">
+                    <i [class]="'bi ' + child.icon + ' me-2'"></i>
+                    {{ child.title }}
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-white">
+          <button class="btn btn-primary" (click)="saveAssignment()">
+            <i class="bi bi-save me-2"></i>Save Assignment
+          </button>
+          <button class="btn btn-outline-secondary ms-2" (click)="onGroupChange()">
+            <i class="bi bi-arrow-clockwise me-2"></i>Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

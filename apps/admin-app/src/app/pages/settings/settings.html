@@ -7,9 +7,11 @@
   </div>
 
   <!-- Success Message -->
-  <div class="alert alert-success alert-dismissible fade show" *ngIf="saveMessage">
-    <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
-  </div>
+  @if (saveMessage) {
+    <div class="alert alert-success alert-dismissible fade show">
+      <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
+    </div>
+  }
 
   <div class="row">
     <!-- Settings Navigation -->
@@ -47,12 +49,12 @@
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">Site Name</label>
-              <input type="text" class="form-control" [(ngModel)]="siteName">
+              <label for="siteName" class="form-label">Site Name</label>
+              <input type="text" id="siteName" class="form-control" [(ngModel)]="siteName">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Site Description</label>
-              <input type="text" class="form-control" [(ngModel)]="siteDescription">
+              <label for="siteDescription" class="form-label">Site Description</label>
+              <input type="text" id="siteDescription" class="form-control" [(ngModel)]="siteDescription">
             </div>
             <div class="col-12">
               <div class="form-check form-switch">
@@ -92,19 +94,19 @@
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">SMTP Host</label>
-              <input type="text" class="form-control" [(ngModel)]="emailHost">
+              <label for="smtpHost" class="form-label">SMTP Host</label>
+              <input type="text" id="smtpHost" class="form-control" [(ngModel)]="emailHost">
             </div>
             <div class="col-md-6">
-              <label class="form-label">SMTP Port</label>
-              <input type="number" class="form-control" [(ngModel)]="emailPort">
+              <label for="smtpPort" class="form-label">SMTP Port</label>
+              <input type="number" id="smtpPort" class="form-control" [(ngModel)]="emailPort">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Email Username</label>
-              <input type="email" class="form-control" [(ngModel)]="emailUsername">
+              <label for="emailUsername" class="form-label">Email Username</label>
+              <input type="text" id="emailUsername" class="form-control" [(ngModel)]="emailUsername">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Encryption</label>
+              <label for="encryption" class="form-label">Encryption</label>
               <select class="form-select" [(ngModel)]="emailEncryption">
                 <option value="none">None</option>
                 <option value="ssl">SSL</option>
@@ -133,15 +135,15 @@
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">Session Timeout (minutes)</label>
-              <input type="number" class="form-control" [(ngModel)]="sessionTimeout" min="5">
+              <label for="sessionTimeout" class="form-label">Session Timeout (minutes)</label>
+              <input type="number" id="sessionTimeout" class="form-control" [(ngModel)]="sessionTimeout">
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Max Login Attempts</label>
-              <input type="number" class="form-control" [(ngModel)]="maxLoginAttempts" min="3">
+            <div class="col-md-4">
+              <label for="maxLoginAttempts" class="form-label">Max Login Attempts</label>
+              <input type="number" id="maxLoginAttempts" class="form-control" [(ngModel)]="maxLoginAttempts">
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Minimum Password Length</label>
+            <div class="col-md-4">
+              <label for="minPasswordLength" class="form-label">Minimum Password Length</label>
               <input type="number" class="form-control" [(ngModel)]="passwordMinLength" min="6">
             </div>
             <div class="col-12">

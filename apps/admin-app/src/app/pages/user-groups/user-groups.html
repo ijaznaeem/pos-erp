@@ -16,17 +16,19 @@
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label">Search</label>
+          <label for="searchGroups" class="form-label">Search</label>
           <input 
             type="text" 
+            id="searchGroups"
             class="form-control" 
             placeholder="Search by name or description..."
             [(ngModel)]="searchTerm"
             (ngModelChange)="applyFilters()">
         </div>
         <div class="col-md-4">
-          <label class="form-label">Status</label>
+          <label for="statusFilter" class="form-label">Status</label>
           <select 
+            id="statusFilter"
             class="form-select" 
             [(ngModel)]="statusFilter"
             (ngModelChange)="applyFilters()">
@@ -36,8 +38,9 @@
           </select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">Per Page</label>
+          <label for="pageSize" class="form-label">Per Page</label>
           <select 
+            id="pageSize"
             class="form-select" 
             [(ngModel)]="pageSize"
             (ngModelChange)="applyFilters()">
@@ -52,8 +55,9 @@
 
   <!-- Groups Grid -->
   <div class="row g-4">
-    <div class="col-md-6 col-lg-4" *ngFor="let group of paginatedGroups">
-      <div class="card shadow-sm h-100">
+    @for (group of paginatedGroups; track group.id) {
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">
             <i class="bi bi-people-fill me-2 text-primary"></i>
@@ -99,32 +103,34 @@
         </div>
       </div>
     </div>
+    }
   </div>
 
   <!-- Pagination -->
-  <div class="d-flex justify-content-between align-items-center mt-4" *ngIf="totalPages > 1">
-    <div class="text-muted">
-      Showing {{ ((currentPage - 1) * pageSize) + 1 }} to 
-      {{ Math.min(currentPage * pageSize, filteredGroups.length) }} of 
-      {{ filteredGroups.length }} groups
+  @if (totalPages > 1) {
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <div class="text-muted">
+        Showing {{ ((currentPage - 1) * pageSize) + 1 }} to 
+        {{ Math.min(currentPage * pageSize, filteredGroups.length) }} of 
+        {{ filteredGroups.length }} groups
+      </div>
+      <nav>
+        <ul class="pagination mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <button type="button" class="page-link" (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+          </li>
+          @for (page of [].constructor(totalPages); track $index; let i = $index) {
+            <li class="page-item" [class.active]="currentPage === i + 1">
+              <button type="button" class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+          </li>
+        </ul>
+      </nav>
     </div>
-    <nav>
-      <ul class="pagination mb-0">
-        <li class="page-item" [class.disabled]="currentPage === 1">
-          <a class="page-link" (click)="previousPage()">Previous</a>
-        </li>
-        <li 
-          class="page-item" 
-          *ngFor="let page of [].constructor(totalPages); let i = index"
-          [class.active]="currentPage === i + 1">
-          <a class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</a>
-        </li>
-        <li class="page-item" [class.disabled]="currentPage === totalPages">
-          <a class="page-link" (click)="nextPage()">Next</a>
-        </li>
-      </ul>
-    </nav>
-  </div>
+  }
 </div>
 
 <!-- Add/Edit Modal -->
@@ -136,34 +142,38 @@
           <i class="bi bi-people-fill me-2"></i>
           {{ modalMode === 'add' ? 'Add User Group' : 'Edit User Group' }}
         </h5>
-        <button type="button" class="btn-close" (click)="closeModal()"></button>
+        <button type="button" class="btn-close" (click)="closeModal()" aria-label="Close"></button>
       </div>
       <form [formGroup]="groupForm" (ngSubmit)="saveGroup()">
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label">Group Name *</label>
+            <label for="groupName" class="form-label">Group Name *</label>
             <input 
               type="text" 
+              id="groupName"
               class="form-control" 
               formControlName="name"
               placeholder="Enter group name"
               [class.is-invalid]="groupForm.get('name')?.invalid && groupForm.get('name')?.touched">
-            <div class="invalid-feedback" *ngIf="groupForm.get('name')?.errors?.['required']">
-              Name is required
-            </div>
-            <div class="invalid-feedback" *ngIf="groupForm.get('name')?.errors?.['minlength']">
-              Name must be at least 3 characters
-            </div>
+            @if (groupForm.get('name')?.errors?.['required']) {
+              <div class="invalid-feedback">Name is required</div>
+            }
+            @if (groupForm.get('name')?.errors?.['minlength']) {
+              <div class="invalid-feedback">Name must be at least 3 characters</div>
+            }
           </div>
           <div class="mb-3">
-            <label class="form-label">Description *</label>
+            <label for="groupDescription" class="form-label">Description *</label>
             <textarea 
+              id="groupDescription"
               class="form-control" 
               formControlName="description"
               rows="3"
               placeholder="Enter group description"
               [class.is-invalid]="groupForm.get('description')?.invalid && groupForm.get('description')?.touched"></textarea>
-            <div class="invalid-feedback">Description is required</div>
+            @if (groupForm.get('description')?.invalid && groupForm.get('description')?.touched) {
+              <div class="invalid-feedback">Description is required</div>
+            }
           </div>
           <div class="mb-3">
             <div class="form-check form-switch">
@@ -188,7 +198,9 @@
     </div>
   </div>
 </div>
-<div class="modal-backdrop" [class.show]="showModal" *ngIf="showModal"></div>
+@if (showModal) {
+  <div class="modal-backdrop" [class.show]="showModal"></div>
+}
 
 <!-- Delete Confirmation Modal -->
 <div class="modal" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" tabindex="-1">
@@ -198,14 +210,16 @@
         <h5 class="modal-title">
           <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
         </h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()"></button>
+        <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p>Are you sure you want to delete group <strong>{{ groupToDelete?.name }}</strong>?</p>
-        <p class="text-danger" *ngIf="groupToDelete && groupToDelete.userCount > 0">
-          <i class="bi bi-exclamation-triangle me-1"></i>
-          This group has {{ groupToDelete.userCount }} users assigned.
-        </p>
+        @if (groupToDelete && groupToDelete.userCount > 0) {
+          <p class="text-danger">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            This group has {{ groupToDelete.userCount }} users assigned.
+          </p>
+        }
         <p class="text-muted mb-0">This action cannot be undone.</p>
       </div>
       <div class="modal-footer">
@@ -217,4 +231,6 @@
     </div>
   </div>
 </div>
-<div class="modal-backdrop" [class.show]="showDeleteModal" *ngIf="showDeleteModal"></div>
+@if (showDeleteModal) {
+  <div class="modal-backdrop" [class.show]="showDeleteModal"></div>
+}

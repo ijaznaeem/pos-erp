@@ -1,0 +1,212 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="mb-2">
+        <i class="bi bi-printer me-2"></i>Print Library Demo
+      </h1>
+      <p class="text-muted">Demonstration of the print library with reports, invoices, and tables</p>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-lightning-charge me-2"></i>Quick Print Actions
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <button class="btn btn-outline-primary w-100" (click)="printSimpleTable()">
+                <i class="bi bi-table me-2"></i>Print Simple Table
+              </button>
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-outline-success w-100" (click)="printCustomReport()">
+                <i class="bi bi-file-earmark-text me-2"></i>Print Custom Report
+              </button>
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-outline-info w-100" (click)="printInvoiceService()">
+                <i class="bi bi-receipt me-2"></i>Print Invoice (Service)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Component Examples -->
+  <div class="row g-4">
+    <!-- Report Component Example -->
+    <div class="col-xl-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-file-earmark-bar-graph me-2"></i>Report Component
+          </h5>
+        </div>
+        <div class="card-body">
+          <lib-print-report
+            printId="report-component"
+            title="Monthly User Activity Report"
+            subtitle="December 2024"
+            [logo]="'assets/images/logos/logo-big.png'"
+            footer="© 2024 Admin Panel. All rights reserved.">
+            <div class="report-section">
+              <h3>Executive Summary</h3>
+              <p>This report provides an overview of user activity for the month of December 2024.</p>
+              
+              <div class="metrics">
+                <div class="metric-card">
+                  <h4>Total Users</h4>
+                  <p class="metric-value">1,234</p>
+                  <span class="badge bg-success">+12%</span>
+                </div>
+                <div class="metric-card">
+                  <h4>Active Sessions</h4>
+                  <p class="metric-value">8,456</p>
+                  <span class="badge bg-success">+8%</span>
+                </div>
+                <div class="metric-card">
+                  <h4>Page Views</h4>
+                  <p class="metric-value">45,678</p>
+                  <span class="badge bg-info">+15%</span>
+                </div>
+              </div>
+
+              <h3>Key Findings</h3>
+              <ul>
+                <li>User engagement increased by 12% compared to last month</li>
+                <li>Peak activity hours: 9 AM - 11 AM and 2 PM - 4 PM</li>
+                <li>Mobile usage increased to 45% of total traffic</li>
+                <li>Average session duration: 8.5 minutes</li>
+              </ul>
+            </div>
+          </lib-print-report>
+
+          <div class="mt-3">
+            <button class="btn btn-primary" (click)="printReportComponent()">
+              <i class="bi bi-printer me-2"></i>Print This Report
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoice Component Example -->
+    <div class="col-xl-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-receipt-cutoff me-2"></i>Invoice Component
+          </h5>
+        </div>
+        <div class="card-body">
+          <lib-print-invoice
+            printId="invoice-component"
+            invoiceNumber="INV-2024-001"
+            [invoiceDate]="currentDate"
+            [dueDate]="dueDate"
+            [logo]="'assets/images/logos/logo-big.png'"
+            [from]="invoiceFrom"
+            [to]="invoiceTo"
+            [items]="invoiceItems"
+            [subtotal]="invoiceSubtotal"
+            [tax]="invoiceTax"
+            [discount]="invoiceDiscount"
+            [total]="invoiceTotal"
+            notes="Payment is due within 30 days. Please include invoice number with payment."
+            terms="Net 30. Late payments subject to 1.5% monthly interest.">
+          </lib-print-invoice>
+
+          <div class="mt-3">
+            <button class="btn btn-primary" (click)="printInvoiceComponent()">
+              <i class="bi bi-printer me-2"></i>Print This Invoice
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Component Example -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-table me-2"></i>Table Component
+          </h5>
+        </div>
+        <div class="card-body">
+          <lib-print-table
+            printId="table-component"
+            title="User List"
+            description="Active users in the system"
+            [columns]="tableColumns"
+            [data]="sampleTableData"
+            [showFooter]="true">
+          </lib-print-table>
+
+          <div class="mt-3">
+            <button class="btn btn-primary" (click)="printTableComponent()">
+              <i class="bi bi-printer me-2"></i>Print This Table
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Usage Instructions -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card border-info">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-info-circle me-2"></i>Usage Instructions
+          </h5>
+        </div>
+        <div class="card-body">
+          <h6>1. Using Print Service Directly:</h6>
+          <pre class="bg-light p-3 rounded"><code>constructor(private printService: PrintService) {{ '{}' }}
+
+// Print a simple table
+this.printService.printTable(data, columns, options);
+
+// Print a custom report
+this.printService.printReport({{ '{' }}
+  title: 'Report Title',
+  content: 'HTML content',
+  footer: 'Footer text'
+{{ '}' }});
+
+// Print an invoice
+this.printService.printInvoice(invoiceData, options);</code></pre>
+
+          <h6 class="mt-4">2. Using Print Components:</h6>
+          <pre class="bg-light p-3 rounded"><code>&lt;lib-print-report 
+  printId="my-report"
+  title="Report Title"
+  [logo]="logoUrl"&gt;
+  &lt;!-- Your content here --&gt;
+&lt;/lib-print-report&gt;
+
+&lt;button (click)="printService.printElement('my-report')"&gt;
+  Print Report
+&lt;/button&gt;</code></pre>
+
+          <h6 class="mt-4">3. Print Options:</h6>
+          <ul>
+            <li><strong>pageSize:</strong> 'A4', 'Letter', or 'Legal'</li>
+            <li><strong>orientation:</strong> 'portrait' or 'landscape'</li>
+            <li><strong>margins:</strong> Custom margins (top, right, bottom, left)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

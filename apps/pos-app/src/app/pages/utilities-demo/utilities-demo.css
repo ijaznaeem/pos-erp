@@ -1,0 +1,41 @@
+.utilities-demo {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  border: none;
+}
+
+pre {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+
+code {
+  color: #d63384;
+}
+
+.badge {
+  font-weight: normal;
+  padding: 0.35em 0.65em;
+}
+
+.alert {
+  font-size: 0.9rem;
+}
+
+.form-label.fw-semibold {
+  font-weight: 600;
+  color: #495057;
+}

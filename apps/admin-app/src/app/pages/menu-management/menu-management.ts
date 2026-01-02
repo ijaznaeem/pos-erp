@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
@@ -53,8 +53,9 @@ export class MenuManagement implements OnInit {
   sortDirection: 'asc' | 'desc' = 'asc';
 
   Math = Math;
+  private fb = inject(FormBuilder);
 
-  constructor(private fb: FormBuilder) {
+  constructor() {
     this.initForm();
   }
 
@@ -135,7 +136,7 @@ export class MenuManagement implements OnInit {
     this.calculatePagination();
   }
 
-  getMenuLevel(item: MenuItem, level: number = 0): number {
+  getMenuLevel(item: MenuItem, level = 0): number {
     if (!item.parent) return level;
     const parent = this.menuItems.find(m => m.id === item.parent);
     if (!parent) return level;
@@ -166,10 +167,11 @@ export class MenuManagement implements OnInit {
       this.sortDirection = 'asc';
     }
 
-    this.filteredMenuItems.sort((a: any, b: any) => {
-      const aVal = a[column];
-      const bVal = b[column];
+    this.filteredMenuItems.sort((a, b) => {
+      const aVal = a[column as keyof MenuItemDisplay];
+      const bVal = b[column as keyof MenuItemDisplay];
       
+      if (aVal === undefined || bVal === undefined) return 0;
       if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
       if (aVal > bVal) return this.sortDirection === 'asc' ? 1 : -1;
       return 0;

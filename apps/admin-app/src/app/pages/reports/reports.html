@@ -13,9 +13,10 @@
 
   <!-- Reports Grid -->
   <div class="row g-4">
-    <div class="col-md-6 col-lg-4" *ngFor="let report of reports">
-      <div class="card shadow-sm h-100 report-card">
-        <div class="card-body">
+    @for (report of reports; track report.id) {
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100 report-card">
+          <div class="card-body">
           <div class="d-flex align-items-start mb-3">
             <div class="icon-box rounded-circle d-flex align-items-center justify-content-center me-3"
                  [class]="'bg-' + report.color + '-subtle'">
@@ -64,8 +65,9 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    }
   </div>
 
   <!-- Recent Reports Section -->
@@ -88,7 +90,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let report of reports.slice(0, 5)">
+            @for (report of reports.slice(0, 5); track report.id) {
+              <tr>
               <td>
                 <i [class]="'bi ' + report.icon + ' me-2 text-' + report.color"></i>
                 {{ report.title }}
@@ -110,6 +113,7 @@
                 </div>
               </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>

@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AuthService } from '@admin-theme/core';
+import { AuthService, User } from '@admin-theme/core';
 
 @Component({
   selector: 'app-profile',
@@ -12,13 +12,13 @@ import { AuthService } from '@admin-theme/core';
 export class Profile implements OnInit {
   profileForm!: FormGroup;
   passwordForm!: FormGroup;
-  currentUser: any;
+  currentUser: User | null = null;
   saveMessage = '';
   
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService
-  ) {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+
+  constructor() {
     this.initForms();
   }
 
@@ -53,7 +53,7 @@ export class Profile implements OnInit {
     }, { validators: this.passwordMatchValidator });
   }
 
-  passwordMatchValidator(group: FormGroup): {[key: string]: any} | null {
+  passwordMatchValidator(group: FormGroup): { passwordMismatch: boolean } | null {
     const newPassword = group.get('newPassword');
     const confirmPassword = group.get('confirmPassword');
     

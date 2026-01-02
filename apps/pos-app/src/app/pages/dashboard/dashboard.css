@@ -1,0 +1,23 @@
+.stat-card {
+  border: none;
+  border-left: 4px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.icon-box {
+  width: 64px;
+  height: 64px;
+}
+
+.list-group-item {
+  padding: 1rem 0;
+}
+
+.list-group-item i {
+  font-size: 1.5rem;
+}

@@ -17,22 +17,23 @@
         </div>
         <div class="card-body p-0">
           <div class="list-group list-group-flush">
-            <button 
-              *ngFor="let group of groups"
-              class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-              [class.active]="selectedGroupId === group.id"
-              (click)="selectedGroupId = group.id; onGroupChange()">
-              <span>
-                <i class="bi bi-people me-2"></i>
-                {{ group.name }}
-              </span>
-              <span class="badge" 
-                    [class.bg-white]="selectedGroupId === group.id"
-                    [class.text-primary]="selectedGroupId === group.id"
-                    [class.bg-light]="selectedGroupId !== group.id">
-                {{ getGroupMenuCount(group.id) }}
-              </span>
-            </button>
+            @for (group of groups; track group.id) {
+              <button 
+                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                [class.active]="selectedGroupId === group.id"
+                (click)="selectedGroupId = group.id; onGroupChange()">
+                <span>
+                  <i class="bi bi-people me-2"></i>
+                  {{ group.name }}
+                </span>
+                <span class="badge" 
+                      [class.bg-white]="selectedGroupId === group.id"
+                      [class.text-primary]="selectedGroupId === group.id"
+                      [class.bg-light]="selectedGroupId !== group.id">
+                  {{ getGroupMenuCount(group.id) }}
+                </span>
+              </button>
+            }
           </div>
         </div>
       </div>
@@ -52,31 +53,36 @@
         </div>
         <div class="card-body">
           <!-- Success Message -->
-          <div class="alert alert-success alert-dismissible fade show" *ngIf="saveMessage">
-            <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
-          </div>
+          @if (saveMessage) {
+            <div class="alert alert-success alert-dismissible fade show">
+              <i class="bi bi-check-circle me-2"></i>{{ saveMessage }}
+            </div>
+          }
 
           <!-- Menu Tree -->
           <div class="menu-tree">
-            <div *ngFor="let menu of menus" class="menu-item">
-              <!-- Parent Menu -->
-              <div class="form-check mb-2">
-                <input 
-                  class="form-check-input" 
-                  type="checkbox" 
-                  [id]="'menu-' + menu.id"
-                  [checked]="isMenuSelected(menu.id)"
-                  [indeterminate]="isParentPartiallySelected(menu)"
-                  (change)="toggleParentMenu(menu)">
-                <label class="form-check-label fw-semibold" [for]="'menu-' + menu.id">
-                  <i [class]="'bi ' + menu.icon + ' me-2'"></i>
-                  {{ menu.title }}
-                </label>
-              </div>
+            @for (menu of menus; track menu.id) {
+              <div class="menu-item">
+                <!-- Parent Menu -->
+                <div class="form-check mb-2">
+                  <input 
+                    class="form-check-input" 
+                    type="checkbox" 
+                    [id]="'menu-' + menu.id"
+                    [checked]="isMenuSelected(menu.id)"
+                    [indeterminate]="isParentPartiallySelected(menu)"
+                    (change)="toggleParentMenu(menu)">
+                  <label class="form-check-label fw-semibold" [for]="'menu-' + menu.id">
+                    <i [class]="'bi ' + menu.icon + ' me-2'"></i>
+                    {{ menu.title }}
+                  </label>
+                </div>
 
-              <!-- Child Menus -->
-              <div *ngIf="menu.children" class="ps-4 mb-3">
-                <div *ngFor="let child of menu.children" class="form-check mb-2">
+                <!-- Child Menus -->
+                @if (menu.children) {
+                  <div class="ps-4 mb-3">
+                    @for (child of menu.children; track child.id) {
+                      <div class="form-check mb-2">
                   <input 
                     class="form-check-input" 
                     type="checkbox" 
@@ -87,9 +93,12 @@
                     <i [class]="'bi ' + child.icon + ' me-2'"></i>
                     {{ child.title }}
                   </label>
-                </div>
+                      </div>
+                    }
+                  </div>
+                }
               </div>
-            </div>
+            }
           </div>
         </div>
         <div class="card-footer bg-white">

@@ -1,0 +1,239 @@
+<div class="utilities-demo">
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="fw-bold">Utility Functions Demo</h2>
+      <p class="text-muted">Collection of useful utility functions for common tasks</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Date Utilities -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Date Utilities</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Current Date:</label>
+            <div class="alert alert-light mb-2">{{ currentDate | date:'full' }}</div>
+            <div class="alert alert-info mb-2">Formatted: {{ formattedDate }}</div>
+            <div class="alert alert-success mb-0">Relative: {{ getRelativeTime(currentDate) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- String Utilities -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-fonts me-2"></i>String Utilities</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Input Text:</label>
+            <input 
+              type="text" 
+              class="form-control mb-2" 
+              [(ngModel)]="inputText"
+              (ngModelChange)="applyUtilities()">
+          </div>
+          <div class="mb-2">
+            <strong>Capitalized:</strong>
+            <span class="badge bg-secondary ms-2">{{ capitalizedText }}</span>
+          </div>
+          <div class="mb-2">
+            <strong>Snake Case:</strong>
+            <span class="badge bg-secondary ms-2">{{ snakeCaseText }}</span>
+          </div>
+          <div class="mb-2">
+            <strong>Camel Case:</strong>
+            <span class="badge bg-secondary ms-2">{{ camelCaseText }}</span>
+          </div>
+          <div>
+            <strong>Truncated (10):</strong>
+            <span class="badge bg-secondary ms-2">{{ truncate(inputText, 10) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Number Utilities -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="bi bi-hash me-2"></i>Number Utilities</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Input Number:</label>
+            <input 
+              type="number" 
+              class="form-control mb-2" 
+              [(ngModel)]="inputNumber"
+              (ngModelChange)="applyUtilities()">
+          </div>
+          <div class="mb-2">
+            <strong>Currency:</strong>
+            <span class="badge bg-success ms-2">{{ formattedCurrency }}</span>
+          </div>
+          <div class="mb-2">
+            <strong>Percentage:</strong>
+            <span class="badge bg-warning ms-2">{{ formattedPercent }}</span>
+          </div>
+          <div>
+            <strong>Formatted:</strong>
+            <span class="badge bg-info ms-2">{{ formatNumber(inputNumber) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Array Utilities -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0"><i class="bi bi-list-ol me-2"></i>Array Utilities</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Array:</label>
+            <div class="alert alert-light mb-2">{{ sampleArray.join(', ') }}</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Chunk Size:</label>
+            <input 
+              type="number" 
+              class="form-control" 
+              [(ngModel)]="chunkSize"
+              (ngModelChange)="applyUtilities()"
+              min="1"
+              max="10">
+          </div>
+          <div>
+            <strong>Chunked Array:</strong>
+            <div class="mt-2">
+              <div class="alert alert-secondary" *ngFor="let chunk of chunkedArray">
+                {{ chunk.join(', ') }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation Utilities -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Validation Utilities</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Validation:</label>
+            <div class="input-group">
+              <input 
+                type="text" 
+                class="form-control" 
+                [(ngModel)]="emailToValidate"
+                (ngModelChange)="validateEmail()"
+                placeholder="Enter email">
+              <span class="input-group-text">
+                <i *ngIf="emailToValidate && isValidEmail" class="bi bi-check-circle text-success"></i>
+                <i *ngIf="emailToValidate && !isValidEmail" class="bi bi-x-circle text-danger"></i>
+              </span>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Phone Validation:</label>
+            <div class="input-group">
+              <input 
+                type="text" 
+                class="form-control" 
+                [(ngModel)]="phoneToValidate"
+                (ngModelChange)="validatePhone()"
+                placeholder="Enter phone (10 digits)">
+              <span class="input-group-text">
+                <i *ngIf="phoneToValidate && isValidPhone" class="bi bi-check-circle text-success"></i>
+                <i *ngIf="phoneToValidate && !isValidPhone" class="bi bi-x-circle text-danger"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storage & Misc Utilities -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Storage & Misc</h5>
+        </div>
+        <div class="card-body">
+          <h6 class="mb-3">LocalStorage</h6>
+          <button 
+            class="btn btn-sm btn-primary mb-3 me-2"
+            (click)="saveToLocalStorage('demo-key', { name: 'Test', value: 123 })">
+            <i class="bi bi-save me-2"></i>Save Data
+          </button>
+          <button 
+            class="btn btn-sm btn-info mb-3"
+            (click)="loadFromLocalStorage('demo-key')">
+            <i class="bi bi-folder2-open me-2"></i>Load Data
+          </button>
+
+          <hr>
+
+          <h6 class="mb-3">Color Utilities</h6>
+          <button 
+            class="btn btn-sm btn-success mb-2"
+            #colorBtn
+            (click)="colorBtn.style.backgroundColor = generateRandomColor()">
+            <i class="bi bi-palette me-2"></i>Random Color
+          </button>
+          <div class="alert alert-info mb-0 small">
+            <strong>Example:</strong> #FF5733 = {{ hexToRgb('#FF5733') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Examples -->
+  <div class="row mt-4">
+    <div class="col">
+      <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0"><i class="bi bi-code-slash me-2"></i>Example Usage</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6>Date Functions:</h6>
+              <pre class="bg-light p-3 rounded"><code>formatDate(new Date())
+getRelativeTime(new Date())</code></pre>
+            </div>
+            <div class="col-md-6">
+              <h6>String Functions:</h6>
+              <pre class="bg-light p-3 rounded"><code>capitalize('hello')
+toSnakeCase('Hello World')
+toCamelCase('hello world')</code></pre>
+            </div>
+            <div class="col-md-6">
+              <h6>Number Functions:</h6>
+              <pre class="bg-light p-3 rounded"><code>formatCurrency(1234.56)
+formatPercent(75.5)
+formatNumber(1000000)</code></pre>
+            </div>
+            <div class="col-md-6">
+              <h6>Array Functions:</h6>
+              <pre class="bg-light p-3 rounded"><code>chunk([1,2,3,4,5], 2)
+// [[1,2], [3,4], [5]]</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
