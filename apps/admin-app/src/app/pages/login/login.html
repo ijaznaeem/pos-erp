@@ -1,0 +1,63 @@
+<div class="login-container d-flex align-items-center justify-content-center min-vh-100">
+  <div class="login-card card shadow-lg">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <img src="assets/images/logos/logo-big.png" alt="Logo" height="60" class="mb-3" />
+        <h3 class="fw-bold">Admin Panel</h3>
+        <p class="text-muted">Sign in to continue</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-person"></i>
+            </span>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="username" 
+              name="username"
+              [(ngModel)]="username"
+              placeholder="Enter username"
+              required />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-lock"></i>
+            </span>
+            <input 
+              type="password" 
+              class="form-control" 
+              id="password" 
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Enter password"
+              required />
+          </div>
+        </div>
+
+        <div class="alert alert-danger" *ngIf="error">
+          <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn btn-primary w-100"
+          [disabled]="loading || loginForm.invalid">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </form>
+
+      <div class="text-center mt-4">
+        <small class="text-muted">Demo: Use any username/password to login</small>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="app-container d-flex flex-column min-vh-100">
+  <lib-header></lib-header>
+  
+  <div class="app-body d-flex flex-grow-1">
+    <lib-sidebar></lib-sidebar>
+    
+    <main class="main-content flex-grow-1">
+      <div class="content-wrapper p-4">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+  
+  <lib-footer></lib-footer>
+</div>

@@ -1,0 +1,32 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@admin-theme/shared/ui-components": [
+        "libs/shared/ui-components/src/index.ts"
+      ],
+      "@admin-theme/shared/form-builder": [
+        "libs/shared/form-builder/src/index.ts"
+      ],
+      "@admin-theme/shared/data-table": ["libs/shared/data-table/src/index.ts"],
+      "@admin-theme/shared/modal": ["libs/shared/modal/src/index.ts"],
+      "@admin-theme/shared/utilities": ["libs/shared/utilities/src/index.ts"],
+      "@admin-theme/core": ["libs/core/src/index.ts"],
+      "@admin-theme/shared/print": ["libs/shared/print/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

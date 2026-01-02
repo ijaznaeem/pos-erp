@@ -1,0 +1,66 @@
+<aside class="sidebar bg-dark text-white">
+  <div class="sidebar-header p-3 border-bottom border-secondary text-center">
+    <img src="assets/images/logos/logo.png" alt="Logo" height="35" class="mb-0" />
+  </div>
+  
+  <nav class="sidebar-nav">
+    <ul class="nav flex-column">
+      <ng-container *ngFor="let menuItem of menuItems">
+        <li class="nav-item" [class.has-submenu]="hasSubmenu(menuItem)">
+          <!-- Menu Item with Submenu -->
+          <ng-container *ngIf="hasSubmenu(menuItem)">
+            <a 
+              class="nav-link d-flex align-items-center justify-content-between"
+              [class.active]="isMenuItemActive(menuItem)"
+              (click)="toggleSubmenu(menuItem)">
+              <span>
+                <i *ngIf="menuItem.icon" [class]="menuItem.icon + ' me-2'"></i>
+                {{ menuItem.title }}
+              </span>
+              <i class="bi" [class.bi-chevron-down]="!isMenuItemActive(menuItem)" 
+                 [class.bi-chevron-up]="isMenuItemActive(menuItem)"></i>
+            </a>
+            
+            <!-- Submenu -->
+            <ul class="submenu nav flex-column" [class.show]="isMenuItemActive(menuItem)">
+              <li class="nav-item" *ngFor="let subItem of menuItem.submenu">
+                <a 
+                  class="nav-link submenu-link"
+                  [class.active]="isCurrentRoute(subItem.path)"
+                  (click)="navigateTo(subItem.path)">
+                  <i *ngIf="subItem.icon" [class]="subItem.icon + ' me-2'"></i>
+                  {{ subItem.title }}
+                </a>
+                
+                <!-- Support for deeper nesting if needed -->
+                <ul class="submenu nav flex-column" *ngIf="hasSubmenu(subItem) && isMenuItemActive(subItem)" 
+                    [class.show]="isMenuItemActive(subItem)">
+                  <li class="nav-item" *ngFor="let deepItem of subItem.submenu">
+                    <a 
+                      class="nav-link submenu-link submenu-level-2"
+                      [class.active]="isCurrentRoute(deepItem.path)"
+                      (click)="navigateTo(deepItem.path)">
+                      <i *ngIf="deepItem.icon" [class]="deepItem.icon + ' me-2'"></i>
+                      {{ deepItem.title }}
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </ng-container>
+          
+          <!-- Menu Item without Submenu -->
+          <ng-container *ngIf="!hasSubmenu(menuItem)">
+            <a 
+              class="nav-link"
+              [class.active]="isCurrentRoute(menuItem.path)"
+              (click)="navigateTo(menuItem.path)">
+              <i *ngIf="menuItem.icon" [class]="menuItem.icon + ' me-2'"></i>
+              {{ menuItem.title }}
+            </a>
+          </ng-container>
+        </li>
+      </ng-container>
+    </ul>
+  </nav>
+</aside>

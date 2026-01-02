@@ -1,0 +1,32 @@
+.app-container {
+  min-height: 100vh;
+}
+
+.app-body {
+  position: relative;
+  min-height: calc(100vh - 60px); /* Full height minus footer */
+}
+
+.main-content {
+  margin-left: 250px; /* Sidebar width */
+  transition: margin-left 0.3s ease-in-out;
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 60px); /* Ensure content fills the space */
+}
+
+.content-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Mobile responsive */
+@media (max-width: 991.98px) {
+  .main-content {
+    margin-left: 0;
+  }
+}
+
+/* Collapsed sidebar state */
+body.sidebar-collapsed .main-content {
+  margin-left: 0;
+}

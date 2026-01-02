@@ -1,0 +1,47 @@
+.data-table-demo {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sortable:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.sortable i {
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.75rem;
+}
+
+.pagination .page-link {
+  cursor: pointer;
+}
+
+.btn-group-sm > .btn {
+  padding: 0.25rem 0.5rem;
+}

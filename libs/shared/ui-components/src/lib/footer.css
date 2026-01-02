@@ -1,0 +1,26 @@
+.footer {
+  margin-top: auto;
+  margin-left: 250px; /* Sidebar width */
+  transition: margin-left 0.3s ease-in-out;
+  width: calc(100% - 250px);
+  position: relative;
+  z-index: 998; /* Below sidebar */
+}
+
+.footer .container-fluid {
+  padding: 0 1.5rem;
+}
+
+/* Mobile responsive */
+@media (max-width: 991.98px) {
+  .footer {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* Collapsed sidebar state */
+body.sidebar-collapsed .footer {
+  margin-left: 0;
+  width: 100%;
+}
