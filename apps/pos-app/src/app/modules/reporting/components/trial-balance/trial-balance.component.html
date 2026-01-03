@@ -1,0 +1,177 @@
+<div class="trial-balance-container">
+  <div class="header">
+    <h3>Trial Balance</h3>
+    <button class="btn btn-outline-primary" (click)="exportToPdf()">
+      <i class="bi bi-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+  <!-- Parameters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">As of Date</label>
+          <input type="date" class="form-control" [(ngModel)]="asOfDate">
+        </div>
+        <div class="col-md-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" 
+                   [(ngModel)]="includeZeroBalances" id="includeZero">
+            <label class="form-check-label" for="includeZero">
+              Include accounts with zero balance
+            </label>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary w-100" (click)="generateReport()"
+                  [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Generate Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trial Balance -->
+  @if (trialBalance()) {
+    <div class="card">
+      <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Trial Balance</h5>
+            <small class="text-muted">As of {{ formatDate(trialBalance()!.asOfDate) }}</small>
+          </div>
+          @if (!trialBalance()!.isBalanced) {
+            <div class="alert alert-danger mb-0 py-2">
+              <i class="bi bi-exclamation-triangle"></i>
+              Out of balance by {{ formatCurrency(Math.abs(trialBalance()!.difference)) }}
+            </div>
+          } @else {
+            <div class="badge bg-success fs-6">
+              <i class="bi bi-check-circle"></i> Balanced
+            </div>
+          }
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 10%;">Account #</th>
+                <th style="width: 40%;">Account Name</th>
+                <th style="width: 15%;">Type</th>
+                <th class="text-end" style="width: 15%;">Debit</th>
+                <th class="text-end" style="width: 15%;">Credit</th>
+                <th class="text-end" style="width: 5%;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (account of trialBalance()!.accounts; track account.accountNumber) {
+                <tr>
+                  <td class="font-monospace">{{ account.accountNumber }}</td>
+                  <td>{{ account.accountName }}</td>
+                  <td>
+                    <span class="badge" [class]="getAccountTypeBadge(account.accountType)">
+                      {{ account.accountType }}
+                    </span>
+                  </td>
+                  <td class="text-end font-monospace">
+                    @if (account.debit > 0) {
+                      {{ formatCurrency(account.debit) }}
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                  <td class="text-end font-monospace">
+                    @if (account.credit > 0) {
+                      {{ formatCurrency(account.credit) }}
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                  <td class="text-center">
+                    @if (account.balance !== 0) {
+                      @if (account.normalBalance === 'DEBIT' && account.balance < 0) {
+                        <i class="bi bi-exclamation-circle text-warning" 
+                           title="Unusual balance for this account type"></i>
+                      }
+                      @if (account.normalBalance === 'CREDIT' && account.balance > 0) {
+                        <i class="bi bi-exclamation-circle text-warning" 
+                           title="Unusual balance for this account type"></i>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot class="table-secondary">
+              <tr class="fw-bold">
+                <td colspan="3" class="text-end">TOTALS:</td>
+                <td class="text-end font-monospace">{{ formatCurrency(trialBalance()!.totalDebits) }}</td>
+                <td class="text-end font-monospace">{{ formatCurrency(trialBalance()!.totalCredits) }}</td>
+                <td></td>
+              </tr>
+              @if (!trialBalance()!.isBalanced) {
+                <tr class="text-danger fw-bold">
+                  <td colspan="3" class="text-end">DIFFERENCE:</td>
+                  <td class="text-end font-monospace">
+                    @if (trialBalance()!.difference > 0) {
+                      {{ formatCurrency(trialBalance()!.difference) }}
+                    }
+                  </td>
+                  <td class="text-end font-monospace">
+                    @if (trialBalance()!.difference < 0) {
+                      {{ formatCurrency(Math.abs(trialBalance()!.difference)) }}
+                    }
+                  </td>
+                  <td></td>
+                </tr>
+              }
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="row mt-4">
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-label">Total Accounts</div>
+              <div class="stat-value">{{ trialBalance()!.accounts.length }}</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-label">Total Debits</div>
+              <div class="stat-value">{{ formatCurrency(trialBalance()!.totalDebits) }}</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-label">Total Credits</div>
+              <div class="stat-value">{{ formatCurrency(trialBalance()!.totalCredits) }}</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card" 
+                 [class.bg-success]="trialBalance()!.isBalanced"
+                 [class.bg-danger]="!trialBalance()!.isBalanced">
+              <div class="stat-label text-white">Status</div>
+              <div class="stat-value text-white">
+                @if (trialBalance()!.isBalanced) {
+                  <i class="bi bi-check-circle-fill"></i> Balanced
+                } @else {
+                  <i class="bi bi-x-circle-fill"></i> Out of Balance
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

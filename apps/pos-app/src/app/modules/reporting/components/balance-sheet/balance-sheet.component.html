@@ -1,0 +1,418 @@
+<div class="balance-sheet-container">
+  <div class="header">
+    <h3>Balance Sheet (Statement of Financial Position)</h3>
+    <button class="btn btn-outline-primary" (click)="exportToPdf()">
+      <i class="bi bi-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+  <!-- Parameters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row align-items-end">
+        <div class="col-md-4">
+          <label class="form-label" for="asOfDate">As of Date</label>
+          <input type="date" class="form-control" id="asOfDate" [(ngModel)]="asOfDate">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="comparisonType">Comparison</label>
+          <select class="form-select" id="comparisonType" [(ngModel)]="comparisonType">
+            <option value="NONE">None</option>
+            <option value="PRIOR_PERIOD">Prior Month</option>
+            <option value="PRIOR_YEAR">Prior Year</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary w-100" (click)="generateReport()"
+                  [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Generate Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Balance Sheet -->
+  @if (balanceSheet()) {
+    <div class="row">
+      <!-- Assets -->
+      <div class="col-lg-6 mb-3">
+        <div class="card h-100">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">ASSETS</h5>
+          </div>
+          <div class="card-body">
+            <table class="table table-sm table-statement">
+              <!-- Current Assets -->
+              <tr class="section-header">
+                <td colspan="3"><strong>Current Assets</strong></td>
+              </tr>
+              @for (account of balanceSheet()!.currentAssets.accounts; track account.accountNumber) {
+                <tr>
+                  <td class="account-name">{{ account.accountName }}</td>
+                  <td class="text-end">{{ formatCurrency(account.amount) }}</td>
+                  @if (hasComparison()) {
+                    <td class="text-end comparison">
+                      {{ formatCurrency(account.comparison || 0) }}
+                    </td>
+                  }
+                </tr>
+              }
+              <tr class="subtotal-row">
+                <td><strong>Total Current Assets</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.currentAssets.total) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(getComparisonSection('currentAssets')) }}</strong>
+                  </td>
+                }
+              </tr>
+
+              <!-- Fixed Assets -->
+              <tr class="section-header">
+                <td colspan="3"><strong>Fixed Assets</strong></td>
+              </tr>
+              @for (account of balanceSheet()!.fixedAssets.accounts; track account.accountNumber) {
+                <tr>
+                  <td class="account-name">{{ account.accountName }}</td>
+                  <td class="text-end">{{ formatCurrency(account.amount) }}</td>
+                  @if (hasComparison()) {
+                    <td class="text-end comparison">
+                      {{ formatCurrency(account.comparison || 0) }}
+                    </td>
+                  }
+                </tr>
+              }
+              <tr class="subtotal-row">
+                <td><strong>Total Fixed Assets</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.fixedAssets.total) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(getComparisonSection('fixedAssets')) }}</strong>
+                  </td>
+                }
+              </tr>
+
+              <!-- Total Assets -->
+              <tr class="total-row">
+                <td><strong>TOTAL ASSETS</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.totalAssets) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(balanceSheet()!.comparison?.totalAssets || 0) }}</strong>
+                  </td>
+                }
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liabilities & Equity -->
+      <div class="col-lg-6 mb-3">
+        <div class="card h-100">
+          <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">LIABILITIES & EQUITY</h5>
+          </div>
+          <div class="card-body">
+            <table class="table table-sm table-statement">
+              <!-- Current Liabilities -->
+              <tr class="section-header">
+                <td colspan="3"><strong>Current Liabilities</strong></td>
+              </tr>
+              @for (account of balanceSheet()!.currentLiabilities.accounts; track account.accountNumber) {
+                <tr>
+                  <td class="account-name">{{ account.accountName }}</td>
+                  <td class="text-end">{{ formatCurrency(account.amount) }}</td>
+                  @if (hasComparison()) {
+                    <td class="text-end comparison">
+                      {{ formatCurrency(account.comparison || 0) }}
+                    </td>
+                  }
+                </tr>
+              }
+              <tr class="subtotal-row">
+                <td><strong>Total Current Liabilities</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.currentLiabilities.total) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(getComparisonSection('currentLiabilities')) }}</strong>
+                  </td>
+                }
+              </tr>
+
+              <!-- Long-term Liabilities -->
+              <tr class="section-header">
+                <td colspan="3"><strong>Long-term Liabilities</strong></td>
+              </tr>
+              @for (account of balanceSheet()!.longTermLiabilities.accounts; track account.accountNumber) {
+                <tr>
+                  <td class="account-name">{{ account.accountName }}</td>
+                  <td class="text-end">{{ formatCurrency(account.amount) }}</td>
+                  @if (hasComparison()) {
+                    <td class="text-end comparison">
+                      {{ formatCurrency(account.comparison || 0) }}
+                    </td>
+                  }
+                </tr>
+              }
+              <tr class="subtotal-row">
+                <td><strong>Total Long-term Liabilities</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.longTermLiabilities.total) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(getComparisonSection('longTermLiabilities')) }}</strong>
+                  </td>
+                }
+              </tr>
+
+              <tr class="subtotal-row">
+                <td><strong>Total Liabilities</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.totalLiabilities) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(balanceSheet()!.comparison?.totalLiabilities || 0) }}</strong>
+                  </td>
+                }
+              </tr>
+
+              <!-- Equity -->
+              <tr class="section-header">
+                <td colspan="3"><strong>Equity</strong></td>
+              </tr>
+              @for (account of balanceSheet()!.equity.accounts; track account.accountNumber) {
+                <tr>
+                  <td class="account-name">{{ account.accountName }}</td>
+                  <td class="text-end">{{ formatCurrency(account.amount) }}</td>
+                  @if (hasComparison()) {
+                    <td class="text-end comparison">
+                      {{ formatCurrency(account.comparison || 0) }}
+                    </td>
+                  }
+                </tr>
+              }
+              <tr class="subtotal-row">
+                <td><strong>Total Equity</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.totalEquity) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency(balanceSheet()!.comparison?.totalEquity || 0) }}</strong>
+                  </td>
+                }
+              </tr>
+
+              <!-- Total Liabilities & Equity -->
+              <tr class="total-row">
+                <td><strong>TOTAL LIABILITIES & EQUITY</strong></td>
+                <td class="text-end"><strong>{{ formatCurrency(balanceSheet()!.totalLiabilities + balanceSheet()!.totalEquity) }}</strong></td>
+                @if (hasComparison()) {
+                  <td class="text-end comparison">
+                    <strong>{{ formatCurrency((balanceSheet()!.comparison?.totalLiabilities || 0) + (balanceSheet()!.comparison?.totalEquity || 0)) }}</strong>
+                  </td>
+                }
+              </tr>
+            </table>
+
+            <!-- Balance Verification -->
+            @if (!balanceSheet()!.isBalanced) {
+              <div class="alert alert-danger mt-3">
+                <i class="bi bi-exclamation-triangle"></i>
+                Balance Sheet is out of balance by {{ formatCurrency(Math.abs(balanceSheet()!.difference)) }}
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Ratios -->
+    <div class="card mb-3">
+      <div class="card-header">
+        <h5 class="mb-0">Financial Ratios & Analysis</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <!-- Current Ratio -->
+          <div class="col-md-3 mb-3">
+            <div class="ratio-card">
+              <div class="ratio-label">Current Ratio</div>
+              <div class="ratio-value" [class.text-success]="balanceSheet()!.currentRatio >= 1.5"
+                   [class.text-warning]="balanceSheet()!.currentRatio >= 1 && balanceSheet()!.currentRatio < 1.5"
+                   [class.text-danger]="balanceSheet()!.currentRatio < 1">
+                {{ balanceSheet()!.currentRatio.toFixed(2) }}
+              </div>
+              <div class="ratio-description">
+                Current Assets ÷ Current Liabilities
+              </div>
+              <div class="ratio-interpretation">
+                @if (balanceSheet()!.currentRatio >= 2) {
+                  Excellent liquidity
+                } @else if (balanceSheet()!.currentRatio >= 1.5) {
+                  Good liquidity
+                } @else if (balanceSheet()!.currentRatio >= 1) {
+                  Adequate liquidity
+                } @else {
+                  Liquidity concern
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Ratio -->
+          <div class="col-md-3 mb-3">
+            <div class="ratio-card">
+              <div class="ratio-label">Quick Ratio</div>
+              <div class="ratio-value" [class.text-success]="balanceSheet()!.quickRatio >= 1"
+                   [class.text-warning]="balanceSheet()!.quickRatio >= 0.75 && balanceSheet()!.quickRatio < 1"
+                   [class.text-danger]="balanceSheet()!.quickRatio < 0.75">
+                {{ balanceSheet()!.quickRatio.toFixed(2) }}
+              </div>
+              <div class="ratio-description">
+                (Current Assets - Inventory) ÷ Current Liabilities
+              </div>
+              <div class="ratio-interpretation">
+                @if (balanceSheet()!.quickRatio >= 1) {
+                  Strong immediate liquidity
+                } @else if (balanceSheet()!.quickRatio >= 0.75) {
+                  Acceptable liquidity
+                } @else {
+                  Limited liquidity
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Debt to Equity -->
+          <div class="col-md-3 mb-3">
+            <div class="ratio-card">
+              <div class="ratio-label">Debt to Equity</div>
+              <div class="ratio-value" [class.text-success]="balanceSheet()!.debtToEquityRatio <= 1"
+                   [class.text-warning]="balanceSheet()!.debtToEquityRatio > 1 && balanceSheet()!.debtToEquityRatio <= 2"
+                   [class.text-danger]="balanceSheet()!.debtToEquityRatio > 2">
+                {{ balanceSheet()!.debtToEquityRatio.toFixed(2) }}
+              </div>
+              <div class="ratio-description">
+                Total Liabilities ÷ Total Equity
+              </div>
+              <div class="ratio-interpretation">
+                @if (balanceSheet()!.debtToEquityRatio <= 1) {
+                  Conservative leverage
+                } @else if (balanceSheet()!.debtToEquityRatio <= 2) {
+                  Moderate leverage
+                } @else {
+                  High leverage
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Working Capital -->
+          <div class="col-md-3 mb-3">
+            <div class="ratio-card">
+              <div class="ratio-label">Working Capital</div>
+              <div class="ratio-value" 
+                   [class.text-success]="workingCapital() > 0"
+                   [class.text-danger]="workingCapital() < 0">
+                {{ formatCurrency(workingCapital()) }}
+              </div>
+              <div class="ratio-description">
+                Current Assets - Current Liabilities
+              </div>
+              <div class="ratio-interpretation">
+                @if (workingCapital() > 0) {
+                  Positive working capital
+                } @else {
+                  Negative working capital
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Charts -->
+    <div class="row">
+      <!-- Assets Composition -->
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="mb-0">Assets Composition</h6>
+          </div>
+          <div class="card-body">
+            <div class="composition-chart">
+              <div class="chart-bar">
+                <div class="bar-segment bg-primary" 
+                     [style.width.%]="(balanceSheet()!.currentAssets.total / balanceSheet()!.totalAssets * 100)">
+                  <span class="bar-label">
+                    Current Assets<br>
+                    {{ (balanceSheet()!.currentAssets.total / balanceSheet()!.totalAssets * 100).toFixed(1) }}%
+                  </span>
+                </div>
+                <div class="bar-segment bg-info" 
+                     [style.width.%]="(balanceSheet()!.fixedAssets.total / balanceSheet()!.totalAssets * 100)">
+                  <span class="bar-label">
+                    Fixed Assets<br>
+                    {{ (balanceSheet()!.fixedAssets.total / balanceSheet()!.totalAssets * 100).toFixed(1) }}%
+                  </span>
+                </div>
+              </div>
+              <div class="chart-legend mt-3">
+                <div class="legend-item">
+                  <span class="legend-color bg-primary"></span>
+                  Current Assets: {{ formatCurrency(balanceSheet()!.currentAssets.total) }}
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color bg-info"></span>
+                  Fixed Assets: {{ formatCurrency(balanceSheet()!.fixedAssets.total) }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liabilities & Equity Composition -->
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="mb-0">Liabilities & Equity Composition</h6>
+          </div>
+          <div class="card-body">
+            <div class="composition-chart">
+              <div class="chart-bar">
+                <div class="bar-segment bg-danger" 
+                     [style.width.%]="(balanceSheet()!.totalLiabilities / (balanceSheet()!.totalLiabilities + balanceSheet()!.totalEquity) * 100)">
+                  <span class="bar-label">
+                    Liabilities<br>
+                    {{ (balanceSheet()!.totalLiabilities / (balanceSheet()!.totalLiabilities + balanceSheet()!.totalEquity) * 100).toFixed(1) }}%
+                  </span>
+                </div>
+                <div class="bar-segment bg-success" 
+                     [style.width.%]="(balanceSheet()!.totalEquity / (balanceSheet()!.totalLiabilities + balanceSheet()!.totalEquity) * 100)">
+                  <span class="bar-label">
+                    Equity<br>
+                    {{ (balanceSheet()!.totalEquity / (balanceSheet()!.totalLiabilities + balanceSheet()!.totalEquity) * 100).toFixed(1) }}%
+                  </span>
+                </div>
+              </div>
+              <div class="chart-legend mt-3">
+                <div class="legend-item">
+                  <span class="legend-color bg-danger"></span>
+                  Total Liabilities: {{ formatCurrency(balanceSheet()!.totalLiabilities) }}
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color bg-success"></span>
+                  Total Equity: {{ formatCurrency(balanceSheet()!.totalEquity) }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

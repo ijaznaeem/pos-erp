@@ -1,0 +1,134 @@
+.cash-flow-container {
+  padding: 1.5rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.table-statement {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+
+  td {
+    padding: 0.5rem 1rem;
+  }
+}
+
+.section-header td {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  font-weight: 600;
+  padding: 1rem !important;
+  border-top: 2px solid #495057;
+  border-bottom: 1px solid #dee2e6;
+
+  i {
+    margin-right: 0.5rem;
+  }
+}
+
+.item-indent {
+  padding-left: 2rem !important;
+}
+
+.item-indent-2 {
+  padding-left: 3rem !important;
+  font-size: 0.85rem;
+}
+
+.adjustment-label {
+  padding-left: 2rem !important;
+  font-style: italic;
+  color: #6c757d;
+  font-size: 0.875rem;
+}
+
+.subtotal-row {
+  border-top: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  font-size: 0.95rem;
+
+  td {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
+.total-row {
+  border-top: 2px solid #000;
+  border-bottom: 3px double #000;
+  background-color: #e9ecef;
+  font-size: 1rem;
+
+  td {
+    padding: 1rem !important;
+  }
+}
+
+.verification-row {
+  background-color: #f1f3f5;
+  
+  td {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
+.activity-card {
+  padding: 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+  height: 100%;
+  transition: all 0.3s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  }
+
+  &.operating {
+    background: linear-gradient(135deg, #e7f5ff 0%, #d0ebff 100%);
+    border: 2px solid #74c0fc;
+  }
+
+  &.investing {
+    background: linear-gradient(135deg, #e3fafc 0%, #c5f6fa 100%);
+    border: 2px solid #3bc9db;
+  }
+
+  &.financing {
+    background: linear-gradient(135deg, #fff3bf 0%, #ffe8a1 100%);
+    border: 2px solid #ffd43b;
+  }
+}
+
+.activity-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.activity-label {
+  font-size: 0.875rem;
+  color: #495057;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.activity-value {
+  font-size: 1.75rem;
+  font-weight: bold;
+  color: #212529;
+}
+
+@media print {
+  .header button,
+  .card-body > .row:first-child {
+    display: none;
+  }
+
+  .activity-card {
+    break-inside: avoid;
+  }
+}

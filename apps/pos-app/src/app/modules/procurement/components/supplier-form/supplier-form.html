@@ -1,0 +1,508 @@
+<div class="supplier-form-container">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+      <i class="bi bi-building me-2"></i>
+      {{ isEditMode() ? 'Edit Supplier' : 'Add New Supplier' }}
+    </h2>
+    <button class="btn btn-outline-secondary" (click)="cancel()">
+      <i class="bi bi-x-circle me-1"></i>
+      Cancel
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  } @else {
+    <form (ngSubmit)="onSubmit()">
+      <!-- Basic Information -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-info-circle me-2"></i>
+            Basic Information
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label required">Supplier Name</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="formData().supplierName"
+                name="supplierName"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">Supplier Type</label>
+              <select
+                class="form-select"
+                [(ngModel)]="formData().supplierType"
+                name="supplierType"
+                required
+              >
+                @for (type of getSupplierTypeOptions(); track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                [(ngModel)]="formData().email"
+                name="email"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="formData().phone"
+                name="phone"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Website</label>
+              <input
+                type="url"
+                class="form-control"
+                [(ngModel)]="formData().website"
+                name="website"
+                placeholder="https://"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tax ID</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="formData().taxId"
+                name="taxId"
+              />
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Company Registration Number</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="formData().companyRegistration"
+                name="companyRegistration"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Addresses -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-geo-alt me-2"></i>
+            Addresses
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="border-bottom pb-2 mb-3">Billing Address</h6>
+              <div class="mb-3">
+                <label class="form-label">Street</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="formData().billingAddress.street"
+                  name="billingStreet"
+                />
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">City</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().billingAddress.city"
+                    name="billingCity"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">State</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().billingAddress.state"
+                    name="billingState"
+                  />
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Country</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().billingAddress.country"
+                    name="billingCountry"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Postal Code</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().billingAddress.postalCode"
+                    name="billingPostalCode"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                <h6 class="mb-0">Shipping Address</h6>
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="sameAsBilling"
+                    [(ngModel)]="sameAsBilling()"
+                    (ngModelChange)="onSameAsBillingChange()"
+                    name="sameAsBilling"
+                  />
+                  <label class="form-check-label" for="sameAsBilling">
+                    Same as billing
+                  </label>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Street</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="formData().shippingAddress.street"
+                  name="shippingStreet"
+                  [disabled]="sameAsBilling()"
+                />
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">City</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().shippingAddress.city"
+                    name="shippingCity"
+                    [disabled]="sameAsBilling()"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">State</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().shippingAddress.state"
+                    name="shippingState"
+                    [disabled]="sameAsBilling()"
+                  />
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Country</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().shippingAddress.country"
+                    name="shippingCountry"
+                    [disabled]="sameAsBilling()"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Postal Code</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formData().shippingAddress.postalCode"
+                    name="shippingPostalCode"
+                    [disabled]="sameAsBilling()"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment & Credit Terms -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-credit-card me-2"></i>
+            Payment & Credit Terms
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label required">Payment Terms</label>
+              <select
+                class="form-select"
+                [(ngModel)]="formData().paymentTerms"
+                name="paymentTerms"
+                required
+              >
+                @for (terms of getPaymentTermsOptions(); track terms) {
+                  <option [value]="terms">{{ terms }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Credit Limit</label>
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="formData().creditLimit"
+                name="creditLimit"
+                min="0"
+                step="0.01"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Persons -->
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-people me-2"></i>
+            Contact Persons
+          </h5>
+          <button type="button" class="btn btn-sm btn-primary" (click)="addContact()">
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Contact
+          </button>
+        </div>
+        <div class="card-body">
+          @if (contacts().length === 0) {
+            <p class="text-muted text-center py-3">No contacts added yet</p>
+          } @else {
+            @for (contact of contacts(); track $index; let i = $index) {
+              <div class="contact-card mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="mb-0">Contact {{ i + 1 }}</h6>
+                  <div class="btn-group btn-group-sm">
+                    @if (!contact.isPrimary) {
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        (click)="setPrimaryContact(i)"
+                        title="Set as Primary"
+                      >
+                        <i class="bi bi-star"></i>
+                      </button>
+                    } @else {
+                      <span class="badge bg-primary">Primary</span>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger"
+                      (click)="removeContact(i)"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="contact.name"
+                      [name]="'contactName' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Designation</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="contact.designation"
+                      [name]="'contactDesignation' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input
+                      type="email"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="contact.email"
+                      [name]="'contactEmail' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="contact.phone"
+                      [name]="'contactPhone' + i"
+                    />
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Bank Accounts -->
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-bank me-2"></i>
+            Bank Accounts
+          </h5>
+          <button type="button" class="btn btn-sm btn-primary" (click)="addBankAccount()">
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Account
+          </button>
+        </div>
+        <div class="card-body">
+          @if (bankAccounts().length === 0) {
+            <p class="text-muted text-center py-3">No bank accounts added yet</p>
+          } @else {
+            @for (account of bankAccounts(); track $index; let i = $index) {
+              <div class="contact-card mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="mb-0">Account {{ i + 1 }}</h6>
+                  <div class="btn-group btn-group-sm">
+                    @if (!account.isPrimary) {
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        (click)="setPrimaryBankAccount(i)"
+                        title="Set as Primary"
+                      >
+                        <i class="bi bi-star"></i>
+                      </button>
+                    } @else {
+                      <span class="badge bg-primary">Primary</span>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger"
+                      (click)="removeBankAccount(i)"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Bank Name</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="account.bankName"
+                      [name]="'bankName' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Account Name</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="account.accountName"
+                      [name]="'accountName' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Account Number</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="account.accountNumber"
+                      [name]="'accountNumber' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Currency</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="account.currency"
+                      [name]="'currency' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">SWIFT Code</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="account.swiftCode"
+                      [name]="'swiftCode' + i"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">IBAN</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="account.iban"
+                      [name]="'iban' + i"
+                    />
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-file-text me-2"></i>
+            Additional Notes
+          </h5>
+        </div>
+        <div class="card-body">
+          <textarea
+            class="form-control"
+            rows="4"
+            [(ngModel)]="formData().notes"
+            name="notes"
+            placeholder="Enter any additional notes or special instructions..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Saving...
+          } @else {
+            <i class="bi bi-check-circle me-1"></i>
+            {{ isEditMode() ? 'Update Supplier' : 'Create Supplier' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

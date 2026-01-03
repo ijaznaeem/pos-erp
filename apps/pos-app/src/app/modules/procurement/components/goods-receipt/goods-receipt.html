@@ -1,0 +1,241 @@
+<div class="goods-receipt-container">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+      <i class="bi bi-box-seam me-2"></i>
+      Goods Receipt
+    </h2>
+    <button class="btn btn-outline-secondary" (click)="cancel()">
+      <i class="bi bi-x-circle me-1"></i>
+      Cancel
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  } @else if (!purchaseOrder()) {
+    <div class="alert alert-warning">
+      No purchase order selected. Please go back to purchase orders list.
+    </div>
+  } @else {
+    <form (ngSubmit)="onSubmit()">
+      <!-- Purchase Order Information -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-file-text me-2"></i>
+            Purchase Order Information
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <strong>PO Number:</strong>
+              <p class="text-primary">{{ purchaseOrder()!.poNumber }}</p>
+            </div>
+            <div class="col-md-3">
+              <strong>Supplier:</strong>
+              <p>{{ purchaseOrder()!.supplierName }}</p>
+            </div>
+            <div class="col-md-3">
+              <strong>PO Date:</strong>
+              <p>{{ formatDate(purchaseOrder()!.poDate) }}</p>
+            </div>
+            <div class="col-md-3">
+              <strong>Expected Date:</strong>
+              <p>{{ formatDate(purchaseOrder()!.expectedDeliveryDate) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Receipt Information -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-calendar-check me-2"></i>
+            Receipt Information
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label required">Receipt Date</label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="receiptDate()"
+                (ngModelChange)="receiptDate.set($event)"
+                name="receiptDate"
+                required
+              />
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Notes</label>
+              <textarea
+                class="form-control"
+                rows="2"
+                [(ngModel)]="notes()"
+                (ngModelChange)="notes.set($event)"
+                name="notes"
+                placeholder="Enter any notes about this receipt..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items to Receive with Quality Inspection -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-clipboard-check me-2"></i>
+            Items & Quality Inspection
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th style="width: 25%">Product</th>
+                  <th style="width: 10%" class="text-center">Ordered</th>
+                  <th style="width: 10%" class="text-center">Already Received</th>
+                  <th style="width: 10%" class="text-center">Remaining</th>
+                  <th style="width: 10%" class="text-center">Receive Now</th>
+                  <th style="width: 10%" class="text-center bg-success-subtle">Accepted</th>
+                  <th style="width: 10%" class="text-center bg-danger-subtle">Rejected</th>
+                  <th style="width: 15%">Rejection Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (receiptLine of receiptLines(); track $index; let i = $index) {
+                  <tr>
+                    <td>
+                      <strong>{{ receiptLine.line.productName }}</strong>
+                      <small class="text-muted d-block">SKU: {{ receiptLine.line.sku }}</small>
+                      <small class="text-muted d-block">{{ formatCurrency(receiptLine.line.unitPrice) }} each</small>
+                    </td>
+                    <td class="text-center">
+                      <strong>{{ receiptLine.line.orderedQuantity }}</strong>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-info">{{ receiptLine.line.receivedQuantity }}</span>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-warning">{{ getRemainingQuantity(receiptLine.line) }}</span>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm text-center"
+                        [(ngModel)]="receiptLine.quantityToReceive"
+                        (ngModelChange)="onQuantityToReceiveChange(i)"
+                        [name]="'receiveQty_' + i"
+                        [max]="getRemainingQuantity(receiptLine.line)"
+                        min="0"
+                        step="1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm text-center bg-success-subtle"
+                        [(ngModel)]="receiptLine.acceptedQuantity"
+                        (ngModelChange)="onAcceptedQuantityChange(i)"
+                        [name]="'acceptedQty_' + i"
+                        [max]="receiptLine.quantityToReceive"
+                        min="0"
+                        step="1"
+                        [disabled]="receiptLine.quantityToReceive === 0"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm text-center bg-danger-subtle"
+                        [(ngModel)]="receiptLine.rejectedQuantity"
+                        (ngModelChange)="onRejectedQuantityChange(i)"
+                        [name]="'rejectedQty_' + i"
+                        [max]="receiptLine.quantityToReceive"
+                        min="0"
+                        step="1"
+                        [disabled]="receiptLine.quantityToReceive === 0"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        [(ngModel)]="receiptLine.rejectionReason"
+                        [name]="'rejectionReason_' + i"
+                        placeholder="Enter reason..."
+                        [disabled]="receiptLine.rejectedQuantity === 0"
+                        [required]="receiptLine.rejectedQuantity > 0"
+                      />
+                    </td>
+                  </tr>
+                  
+                  <!-- Progress bar row -->
+                  <tr class="progress-row">
+                    <td colspan="8">
+                      <div class="d-flex align-items-center gap-2">
+                        <small class="text-muted">Receipt Progress:</small>
+                        <div class="progress flex-grow-1" style="height: 20px;">
+                          <div
+                            class="progress-bar"
+                            [style.width.%]="getReceiptProgress(receiptLine.line)"
+                            [ngClass]="{
+                              'bg-success': getReceiptProgress(receiptLine.line) === 100,
+                              'bg-warning': getReceiptProgress(receiptLine.line) > 0 && getReceiptProgress(receiptLine.line) < 100,
+                              'bg-secondary': getReceiptProgress(receiptLine.line) === 0
+                            }"
+                          >
+                            {{ getReceiptProgress(receiptLine.line).toFixed(0) }}%
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Instructions -->
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Quality Inspection Instructions:</strong>
+            <ul class="mb-0 mt-2">
+              <li>Enter the quantity to receive in the "Receive Now" column</li>
+              <li>Inspect received goods and split between "Accepted" and "Rejected" quantities</li>
+              <li>The sum of accepted and rejected must equal the quantity received</li>
+              <li>Provide rejection reason for any rejected items</li>
+              <li>Only accepted items will be added to inventory</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Processing Receipt...
+          } @else {
+            <i class="bi bi-check-circle me-1"></i>
+            Create Goods Receipt
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

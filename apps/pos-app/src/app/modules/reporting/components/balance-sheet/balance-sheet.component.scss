@@ -1,0 +1,142 @@
+.balance-sheet-container {
+  padding: 1.5rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.table-statement {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+
+  td {
+    padding: 0.5rem;
+  }
+}
+
+.section-header td {
+  background-color: #f1f3f5;
+  font-weight: 600;
+  padding-top: 0.75rem !important;
+}
+
+.account-name {
+  padding-left: 1.5rem;
+}
+
+.subtotal-row {
+  border-top: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+.total-row {
+  border-top: 2px solid #000;
+  border-bottom: 3px double #000;
+  background-color: #e9ecef;
+  font-size: 1rem;
+}
+
+.comparison {
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.ratio-card {
+  padding: 1.5rem;
+  background: white;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  text-align: center;
+  height: 100%;
+}
+
+.ratio-label {
+  font-size: 0.875rem;
+  color: #6c757d;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.ratio-value {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.ratio-description {
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin-bottom: 0.5rem;
+}
+
+.ratio-interpretation {
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  background: #f8f9fa;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.composition-chart {
+  padding: 1rem 0;
+}
+
+.chart-bar {
+  display: flex;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 500;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+  position: relative;
+
+  &:hover {
+    opacity: 0.9;
+    transform: scaleY(1.05);
+  }
+}
+
+.bar-label {
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+@media print {
+  .header button,
+  .card-body > .row:first-child {
+    display: none;
+  }
+}

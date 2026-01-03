@@ -1,0 +1,248 @@
+<div class="cash-flow-container">
+  <div class="header">
+    <h3>Statement of Cash Flows</h3>
+    <button class="btn btn-outline-primary" (click)="exportToPdf()">
+      <i class="bi bi-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+  <!-- Parameters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row align-items-end">
+        <div class="col-md-4">
+          <label for="periodStart" class="form-label">Period Start</label>
+          <input type="date" id="periodStart" class="form-control" [(ngModel)]="periodStart">
+        </div>
+        <div class="col-md-4">
+          <label for="periodEnd" class="form-label">Period End</label>
+          <input type="date" id="periodEnd" class="form-control" [(ngModel)]="periodEnd">
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary w-100" (click)="generateReport()"
+                  [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Generate Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cash Flow Statement -->
+  @if (cashFlowStatement()) {
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Statement of Cash Flows (Indirect Method)</h5>
+        <small class="text-muted">
+          For the period {{ formatDate(cashFlowStatement()!.periodStart) }} to {{ formatDate(cashFlowStatement()!.periodEnd) }}
+        </small>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm table-statement">
+          <!-- Operating Activities -->
+          <tr class="section-header">
+            <td colspan="2">
+              <strong>
+                <i class="bi bi-gear text-primary"></i>
+                CASH FLOWS FROM OPERATING ACTIVITIES
+              </strong>
+            </td>
+          </tr>
+          <tr>
+            <td class="item-indent">Net Income</td>
+            <td class="text-end">{{ formatCurrency(cashFlowStatement()!.operatingActivities.netIncome) }}</td>
+          </tr>
+          <tr>
+            <td class="adjustment-label">Adjustments to reconcile net income:</td>
+            <td></td>
+          </tr>
+          @for (adj of cashFlowStatement()!.operatingActivities.adjustments; track adj.description) {
+            <tr>
+              <td class="item-indent-2">{{ adj.description }}</td>
+              <td class="text-end" 
+                  [class.text-danger]="adj.amount < 0"
+                  [class.text-success]="adj.amount > 0">
+                {{ formatCurrency(adj.amount) }}
+              </td>
+            </tr>
+          }
+          <tr class="subtotal-row">
+            <td><strong>Net Cash from Operating Activities</strong></td>
+            <td class="text-end">
+              <strong [class.text-danger]="cashFlowStatement()!.operatingActivities.total < 0"
+                      [class.text-success]="cashFlowStatement()!.operatingActivities.total > 0">
+                {{ formatCurrency(cashFlowStatement()!.operatingActivities.total) }}
+              </strong>
+            </td>
+          </tr>
+
+          <!-- Spacer -->
+          <tr><td colspan="2" style="height: 1rem;"></td></tr>
+
+          <!-- Investing Activities -->
+          <tr class="section-header">
+            <td colspan="2">
+              <strong>
+                <i class="bi bi-building text-info"></i>
+                CASH FLOWS FROM INVESTING ACTIVITIES
+              </strong>
+            </td>
+          </tr>
+          @for (item of cashFlowStatement()!.investingActivities.items; track item.description) {
+            @if (item.amount !== 0) {
+              <tr>
+                <td class="item-indent">{{ item.description }}</td>
+                <td class="text-end"
+                    [class.text-danger]="item.amount < 0"
+                    [class.text-success]="item.amount > 0">
+                  {{ formatCurrency(item.amount) }}
+                </td>
+              </tr>
+            }
+          }
+          @if (cashFlowStatement()!.investingActivities.total === 0) {
+            <tr>
+              <td class="item-indent text-muted fst-italic">No investing activities during this period</td>
+              <td></td>
+            </tr>
+          }
+          <tr class="subtotal-row">
+            <td><strong>Net Cash from Investing Activities</strong></td>
+            <td class="text-end">
+              <strong [class.text-danger]="cashFlowStatement()!.investingActivities.total < 0"
+                      [class.text-success]="cashFlowStatement()!.investingActivities.total > 0">
+                {{ formatCurrency(cashFlowStatement()!.investingActivities.total) }}
+              </strong>
+            </td>
+          </tr>
+
+          <!-- Spacer -->
+          <tr><td colspan="2" style="height: 1rem;"></td></tr>
+
+          <!-- Financing Activities -->
+          <tr class="section-header">
+            <td colspan="2">
+              <strong>
+                <i class="bi bi-bank text-warning"></i>
+                CASH FLOWS FROM FINANCING ACTIVITIES
+              </strong>
+            </td>
+          </tr>
+          @for (item of cashFlowStatement()!.financingActivities.items; track item.description) {
+            @if (item.amount !== 0) {
+              <tr>
+                <td class="item-indent">{{ item.description }}</td>
+                <td class="text-end"
+                    [class.text-danger]="item.amount < 0"
+                    [class.text-success]="item.amount > 0">
+                  {{ formatCurrency(item.amount) }}
+                </td>
+              </tr>
+            }
+          }
+          @if (cashFlowStatement()!.financingActivities.total === 0) {
+            <tr>
+              <td class="item-indent text-muted fst-italic">No financing activities during this period</td>
+              <td></td>
+            </tr>
+          }
+          <tr class="subtotal-row">
+            <td><strong>Net Cash from Financing Activities</strong></td>
+            <td class="text-end">
+              <strong [class.text-danger]="cashFlowStatement()!.financingActivities.total < 0"
+                      [class.text-success]="cashFlowStatement()!.financingActivities.total > 0">
+                {{ formatCurrency(cashFlowStatement()!.financingActivities.total) }}
+              </strong>
+            </td>
+          </tr>
+
+          <!-- Spacer -->
+          <tr><td colspan="2" style="height: 1rem;"></td></tr>
+
+          <!-- Net Cash Change -->
+          <tr class="total-row">
+            <td><strong>NET INCREASE/(DECREASE) IN CASH</strong></td>
+            <td class="text-end">
+              <strong [class.text-danger]="cashFlowStatement()!.netCashChange < 0"
+                      [class.text-success]="cashFlowStatement()!.netCashChange > 0">
+                {{ formatCurrency(cashFlowStatement()!.netCashChange) }}
+              </strong>
+            </td>
+          </tr>
+
+          <!-- Cash Reconciliation -->
+          <tr><td colspan="2" style="height: 1rem; border-top: 1px solid #dee2e6;"></td></tr>
+          
+          <tr>
+            <td>Cash at Beginning of Period</td>
+            <td class="text-end">{{ formatCurrency(cashFlowStatement()!.beginningCash) }}</td>
+          </tr>
+          <tr>
+            <td>Cash at End of Period</td>
+            <td class="text-end">{{ formatCurrency(cashFlowStatement()!.endingCash) }}</td>
+          </tr>
+          <tr class="verification-row">
+            <td><strong>Verification (Ending - Beginning)</strong></td>
+            <td class="text-end">
+              <strong [class.text-success]="Math.abs(cashFlowStatement()!.endingCash - cashFlowStatement()!.beginningCash - cashFlowStatement()!.netCashChange) < 0.01"
+                      [class.text-danger]="Math.abs(cashFlowStatement()!.endingCash - cashFlowStatement()!.beginningCash - cashFlowStatement()!.netCashChange) >= 0.01">
+                {{ formatCurrency(cashFlowStatement()!.endingCash - cashFlowStatement()!.beginningCash) }}
+                @if (Math.abs(cashFlowStatement()!.endingCash - cashFlowStatement()!.beginningCash - cashFlowStatement()!.netCashChange) < 0.01) {
+                  <i class="bi bi-check-circle-fill text-success ms-2"></i>
+                } @else {
+                  <i class="bi bi-x-circle-fill text-danger ms-2"></i>
+                }
+              </strong>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Visual Summary -->
+        <div class="row mt-4">
+          <div class="col-md-4">
+            <div class="activity-card operating">
+              <div class="activity-icon">
+                <i class="bi bi-gear"></i>
+              </div>
+              <div class="activity-label">Operating Activities</div>
+              <div class="activity-value" 
+                   [class.text-success]="cashFlowStatement()!.operatingActivities.total > 0"
+                   [class.text-danger]="cashFlowStatement()!.operatingActivities.total < 0">
+                {{ formatCurrency(cashFlowStatement()!.operatingActivities.total) }}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="activity-card investing">
+              <div class="activity-icon">
+                <i class="bi bi-building"></i>
+              </div>
+              <div class="activity-label">Investing Activities</div>
+              <div class="activity-value"
+                   [class.text-success]="cashFlowStatement()!.investingActivities.total > 0"
+                   [class.text-danger]="cashFlowStatement()!.investingActivities.total < 0">
+                {{ formatCurrency(cashFlowStatement()!.investingActivities.total) }}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="activity-card financing">
+              <div class="activity-icon">
+                <i class="bi bi-bank"></i>
+              </div>
+              <div class="activity-label">Financing Activities</div>
+              <div class="activity-value"
+                   [class.text-success]="cashFlowStatement()!.financingActivities.total > 0"
+                   [class.text-danger]="cashFlowStatement()!.financingActivities.total < 0">
+                {{ formatCurrency(cashFlowStatement()!.financingActivities.total) }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

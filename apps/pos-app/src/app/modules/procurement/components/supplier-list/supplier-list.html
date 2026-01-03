@@ -1,0 +1,254 @@
+<div class="supplier-list-container">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+      <i class="bi bi-building me-2"></i>
+      Supplier Management
+    </h2>
+    <button class="btn btn-primary" (click)="createSupplier()">
+      <i class="bi bi-plus-circle me-1"></i>
+      Add Supplier
+    </button>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary">
+          <i class="bi bi-building"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats().total }}</h3>
+          <p>Total Suppliers</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-success">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats().active }}</h3>
+          <p>Active</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-secondary">
+          <i class="bi bi-pause-circle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats().inactive }}</h3>
+          <p>Inactive</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-danger">
+          <i class="bi bi-shield-x"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats().blocked }}</h3>
+          <p>Blocked</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label">Search</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search by name, code, email, or phone..."
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event); onSearchChange()"
+            />
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select
+            class="form-select"
+            [ngModel]="statusFilter()"
+            (ngModelChange)="statusFilter.set($event); onStatusFilterChange()"
+          >
+            <option value="ALL">All Status</option>
+            <option [value]="SupplierStatus.ACTIVE">Active</option>
+            <option [value]="SupplierStatus.INACTIVE">Inactive</option>
+            <option [value]="SupplierStatus.BLOCKED">Blocked</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Type</label>
+          <select
+            class="form-select"
+            [ngModel]="typeFilter()"
+            (ngModelChange)="typeFilter.set($event); onTypeFilterChange()"
+          >
+            <option value="ALL">All Types</option>
+            <option [value]="SupplierType.MANUFACTURER">Manufacturer</option>
+            <option [value]="SupplierType.DISTRIBUTOR">Distributor</option>
+            <option [value]="SupplierType.WHOLESALER">Wholesaler</option>
+            <option [value]="SupplierType.IMPORTER">Importer</option>
+            <option [value]="SupplierType.SERVICE_PROVIDER">Service Provider</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suppliers Table -->
+  <div class="card">
+    <div class="card-body">
+      @if (loading()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2 text-muted">Loading suppliers...</p>
+        </div>
+      } @else if (filteredSuppliers().length === 0) {
+        <div class="text-center py-5">
+          <i class="bi bi-building display-1 text-muted"></i>
+          <p class="mt-3 text-muted">
+            @if (searchTerm() || statusFilter() !== 'ALL' || typeFilter() !== 'ALL') {
+              No suppliers found matching your filters.
+            } @else {
+              No suppliers yet. Click "Add Supplier" to create your first supplier.
+            }
+          </p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Supplier Name</th>
+                <th>Type</th>
+                <th>Contact</th>
+                <th>Payment Terms</th>
+                <th>Credit Limit</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (supplier of filteredSuppliers(); track supplier.id) {
+                <tr>
+                  <td>
+                    <strong>{{ supplier.supplierCode }}</strong>
+                  </td>
+                  <td>
+                    <div>
+                      <strong>{{ supplier.supplierName }}</strong>
+                      @if (supplier.companyRegistration) {
+                        <small class="text-muted d-block">
+                          Reg: {{ supplier.companyRegistration }}
+                        </small>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getTypeBadgeClass(supplier.supplierType)">
+                      {{ supplier.supplierType }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (supplier.email) {
+                      <div><i class="bi bi-envelope me-1"></i>{{ supplier.email }}</div>
+                    }
+                    @if (supplier.phone) {
+                      <div><i class="bi bi-telephone me-1"></i>{{ supplier.phone }}</div>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge bg-info">
+                      {{ supplier.paymentTerms }}
+                    </span>
+                  </td>
+                  <td>
+                    {{ formatCurrency(supplier.creditLimit) }}
+                  </td>
+                  <td [ngClass]="getBalanceClass(supplier.outstandingBalance)">
+                    <strong>{{ formatCurrency(supplier.outstandingBalance) }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatusBadgeClass(supplier.status)">
+                      {{ supplier.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        (click)="viewSupplier(supplier)"
+                        title="View Details"
+                      >
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="editSupplier(supplier)"
+                        title="Edit"
+                      >
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      @if (supplier.status !== SupplierStatus.BLOCKED) {
+                        <button
+                          type="button"
+                          class="btn btn-outline-warning"
+                          (click)="toggleSupplierStatus(supplier)"
+                          [title]="supplier.status === SupplierStatus.ACTIVE ? 'Deactivate' : 'Activate'"
+                        >
+                          <i [class]="supplier.status === SupplierStatus.ACTIVE ? 'bi bi-pause' : 'bi bi-play'"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger"
+                          (click)="blockSupplier(supplier)"
+                          title="Block Supplier"
+                        >
+                          <i class="bi bi-shield-x"></i>
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="btn btn-outline-danger"
+                        (click)="deleteSupplier(supplier)"
+                        title="Delete"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="mt-3 text-muted">
+          Showing {{ filteredSuppliers().length }} of {{ suppliers().length }} suppliers
+        </div>
+      }
+    </div>
+  </div>
+</div>

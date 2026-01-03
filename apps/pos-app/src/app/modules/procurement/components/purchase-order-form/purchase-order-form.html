@@ -1,0 +1,222 @@
+<div class="po-form-container">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+      <i class="bi bi-cart3 me-2"></i>
+      {{ isEditMode() ? 'Edit Purchase Order' : 'Create Purchase Order' }}
+    </h2>
+    <button class="btn btn-outline-secondary" (click)="cancel()">
+      <i class="bi bi-x-circle me-1"></i>
+      Cancel
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  } @else {
+    <form (ngSubmit)="onSubmit()">
+      <!-- Header Information -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-info-circle me-2"></i>
+            Order Information
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label required">Supplier</label>
+              <select
+                class="form-select"
+                [(ngModel)]="selectedSupplierId()"
+                (ngModelChange)="selectedSupplierId.set($event)"
+                name="supplierId"
+                required
+              >
+                <option value="">-- Select Supplier --</option>
+                @for (supplier of suppliers(); track supplier.id) {
+                  <option [value]="supplier.id">
+                    {{ supplier.supplierName }} ({{ supplier.supplierCode }})
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">Expected Delivery Date</label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="expectedDeliveryDate()"
+                (ngModelChange)="expectedDeliveryDate.set($event)"
+                name="expectedDeliveryDate"
+                required
+              />
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Notes</label>
+              <textarea
+                class="form-control"
+                rows="2"
+                [(ngModel)]="notes()"
+                (ngModelChange)="notes.set($event)"
+                name="notes"
+                placeholder="Enter any special instructions or notes..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items -->
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-list-ul me-2"></i>
+            Line Items
+          </h5>
+          <button type="button" class="btn btn-sm btn-primary" (click)="addLine()">
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Item
+          </button>
+        </div>
+        <div class="card-body">
+          @if (lines().length === 0) {
+            <p class="text-muted text-center py-4">
+              No items added yet. Click "Add Item" to start.
+            </p>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th style="width: 30%">Product</th>
+                    <th style="width: 10%">Quantity</th>
+                    <th style="width: 15%">Unit Price</th>
+                    <th style="width: 10%">Tax %</th>
+                    <th style="width: 15%" class="text-end">Line Total</th>
+                    <th style="width: 10%" class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (line of lines(); track $index; let i = $index) {
+                    <tr>
+                      <td>
+                        <select
+                          class="form-select form-select-sm"
+                          [(ngModel)]="line.productId"
+                          (ngModelChange)="onProductChange(i, $event)"
+                          [name]="'product_' + i"
+                          required
+                        >
+                          <option value="">-- Select Product --</option>
+                          @for (product of products(); track product.id) {
+                            <option [value]="product.id">
+                              {{ product.productName }} ({{ product.sku }})
+                            </option>
+                          }
+                        </select>
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          class="form-control form-control-sm"
+                          [(ngModel)]="line.quantity"
+                          (ngModelChange)="onQuantityChange(i)"
+                          [name]="'quantity_' + i"
+                          min="1"
+                          step="1"
+                          required
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          class="form-control form-control-sm"
+                          [(ngModel)]="line.unitPrice"
+                          (ngModelChange)="onUnitPriceChange(i)"
+                          [name]="'unitPrice_' + i"
+                          min="0"
+                          step="0.01"
+                          required
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          class="form-control form-control-sm"
+                          [(ngModel)]="line.taxRate"
+                          (ngModelChange)="onTaxRateChange(i)"
+                          [name]="'taxRate_' + i"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                        />
+                      </td>
+                      <td class="text-end">
+                        <strong>{{ formatCurrency(line.lineTotal) }}</strong>
+                      </td>
+                      <td class="text-center">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger"
+                          (click)="removeLine(i)"
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Totals -->
+      <div class="row">
+        <div class="col-md-8"></div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal:</span>
+                <strong>{{ formatCurrency(subtotal()) }}</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Tax:</span>
+                <strong>{{ formatCurrency(taxAmount()) }}</strong>
+              </div>
+              <hr>
+              <div class="d-flex justify-content-between">
+                <span class="h5 mb-0">Total:</span>
+                <span class="h5 mb-0 text-primary">{{ formatCurrency(totalAmount()) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Saving...
+          } @else {
+            <i class="bi bi-check-circle me-1"></i>
+            {{ isEditMode() ? 'Update' : 'Create' }} Purchase Order
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>
